@@ -3,7 +3,7 @@ import { ReactNode } from 'react';
 
 import DashboardShell from '@/components/dashboard/DashboardShell';
 import { toChannelData } from '@/lib/channels/channelData';
-import { requireDashboardUserId } from '@/lib/dashboardUser';
+import { requireDashboardLayoutUserId } from '@/lib/dashboardUser';
 import { getSubscribedChannelsWithUnread } from '@/lib/subscriptions';
 import type { ChannelData, FolderData } from '@/lib/types';
 
@@ -16,13 +16,14 @@ import type { ChannelData, FolderData } from '@/lib/types';
  *
  * Auth is enforced centrally by `proxy.ts`: every route under this
  * group is a protected prefix and goes through `auth.protect()` before
- * this layout runs. `requireDashboardUserId` is a second guard, and
+ * this layout runs. `requireDashboardLayoutUserId` is a second guard, and
  * makes sure the user's row is in place before any user data is read.
- * Pages render in parallel with this layout, so each page calls it too
- * (deduped per request) instead of relying on the layout having run.
+ * Pages render in parallel with this layout, so outside production each
+ * page waits for the same call through `requireDashboardUserId` (deduped
+ * per request) instead of relying on the layout having run.
  */
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  const userId = await requireDashboardUserId();
+  const userId = await requireDashboardLayoutUserId();
 
   const [subscriptionRows, folderRows] = await Promise.all([
     getSubscribedChannelsWithUnread(prisma, userId),

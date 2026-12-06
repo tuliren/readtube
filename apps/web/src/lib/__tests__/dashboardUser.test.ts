@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { requireDashboardUserId } from '@/lib/dashboardUser';
+import { requireDashboardLayoutUserId, requireDashboardUserId } from '@/lib/dashboardUser';
 
 const mockAuth = jest.fn();
 const mockEnsureUserExists = jest.fn();
@@ -17,30 +17,63 @@ jest.mock('@/lib/db/user', () => ({
   ensureUserExists: (userId: string) => mockEnsureUserExists(userId),
 }));
 
-describe('requireDashboardUserId', () => {
+const originalVercelEnv = process.env.VERCEL_ENV;
+
+function setVercelEnv(value: string | undefined): void {
+  if (value == null) {
+    delete process.env.VERCEL_ENV;
+  } else {
+    process.env.VERCEL_ENV = value;
+  }
+}
+
+describe('dashboard user id helpers', () => {
+  let ensured: boolean;
+
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  it('returns the user id only after the user row is ensured', async () => {
-    mockAuth.mockResolvedValue({ userId: 'user_1' });
-    let ensured = false;
+    ensured = false;
     mockEnsureUserExists.mockImplementation(async () => {
       await Promise.resolve();
       ensured = true;
     });
-
-    const userId = await requireDashboardUserId();
-
-    expect(userId).toBe('user_1');
-    expect(mockEnsureUserExists).toHaveBeenCalledWith('user_1');
-    expect(ensured).toBe(true);
   });
 
-  it('redirects home without touching the database when signed out', async () => {
-    mockAuth.mockResolvedValue({ userId: null });
-
-    await expect(requireDashboardUserId()).rejects.toThrow('redirect:/');
-    expect(mockEnsureUserExists).not.toHaveBeenCalled();
+  afterAll(() => {
+    setVercelEnv(originalVercelEnv);
   });
+
+  it.each([
+    ['layout', 'production', requireDashboardLayoutUserId, true],
+    ['layout', 'preview', requireDashboardLayoutUserId, true],
+    ['page', 'production', requireDashboardUserId, false],
+    ['page', 'preview', requireDashboardUserId, true],
+    ['page', undefined, requireDashboardUserId, true],
+  ])(
+    '%s helper in %s ensures the user row first: %s',
+    async (_kind, vercelEnv, helper, expectEnsured) => {
+      setVercelEnv(vercelEnv);
+      mockAuth.mockResolvedValue({ userId: 'user_1' });
+
+      const userId = await helper();
+
+      expect(userId).toBe('user_1');
+      expect(mockEnsureUserExists).toHaveBeenCalledTimes(expectEnsured ? 1 : 0);
+      expect(ensured).toBe(expectEnsured);
+    }
+  );
+
+  it.each([
+    ['layout', requireDashboardLayoutUserId],
+    ['page', requireDashboardUserId],
+  ])(
+    '%s helper redirects home without touching the database when signed out',
+    async (_kind, helper) => {
+      setVercelEnv('preview');
+      mockAuth.mockResolvedValue({ userId: null });
+
+      await expect(helper()).rejects.toThrow('redirect:/');
+      expect(mockEnsureUserExists).not.toHaveBeenCalled();
+    }
+  );
 });
