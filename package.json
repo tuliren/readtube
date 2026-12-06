@@ -29,6 +29,7 @@
   "resolutions": {
     "@prisma/config/deepmerge-ts": "^8.0.2",
     "@prisma/config/effect": "^3.22.6",
+    "@storybook/builder-webpack5/webpack-dev-middleware": "^7.4.6",
     "@vercel/cli-auth/zod": "^4.6.7",
     "katex": "^0.19.1",
     "node-gyp/tar": "^8.1.3",
