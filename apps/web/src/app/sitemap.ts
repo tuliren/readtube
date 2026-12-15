@@ -4,12 +4,15 @@ import type { MetadataRoute } from 'next';
 import { FULL_WEBSITE_URL } from '@/constants';
 import { buildVideoSitemapEntries, querySitemapVideos } from '@/lib/sitemap/publicVideoSitemap';
 
-// Generated once per deploy, at build time. Metadata routes are static
-// by default; force-static makes that intent explicit and guards
-// against a future edit accidentally introducing a dynamic API and
-// silently moving the DB query to request time. New videos appear in
-// the sitemap on the next deploy.
+// Generated at build time, then regenerated in the background (ISR) at
+// most once per `revalidate` window: the first request after the window
+// is served the cached sitemap while a fresh one is built, so crawlers
+// never wait on the DB query. New videos therefore appear within a day
+// without a redeploy. force-static keeps the route statically cached
+// and guards against a future edit accidentally introducing a dynamic
+// API and moving the DB query onto every request.
 export const dynamic = 'force-static';
+export const revalidate = 86400; // 1 day, in seconds
 
 /**
  * Static marketing/legal/info pages plus the public video reader pages
@@ -25,10 +28,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const start = performance.now();
   const videos = await querySitemapVideos(prisma);
   const videoEntries = buildVideoSitemapEntries(videos);
-  // This route renders during `next build`, so this line lands in the
-  // Vercel build log — the only per-route timing visibility the build
-  // offers. Watch it to catch the sitemap becoming a build bottleneck
-  // as the library grows.
+  // This route renders during `next build` and again on each daily
+  // revalidation, so this line lands in the Vercel build log and in the
+  // runtime logs. Watch it to catch the sitemap query becoming slow as
+  // the library grows.
   console.log(
     `[sitemap] ${videoEntries.length} video entries (${videos.length} candidates) in ${Math.round(
       performance.now() - start
