@@ -6,7 +6,7 @@ import { getRun, start } from 'workflow/api';
 import { TRANSCRIPT_GENERATION_MODEL } from '@/constants';
 import { fetchVideoDurationSeconds } from '@/lib/platforms/youtube/videoDuration';
 import { recordTranscriptRequest } from '@/lib/usage/userRequest';
-import { VercelEnv, getVercelEnv } from '@/lib/vercelEnv';
+import { isLocalDevServer } from '@/lib/vercelEnv';
 import { videoReachableByUser } from '@/lib/videos/marks';
 import {
   claimTranscriptGeneration,
@@ -39,9 +39,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   // The client sends `?force=1` from the dev-only Regenerate button; the
   // env gate here is the authority so a crafted request can't regenerate
   // in a deployed environment.
-  const forceRegenerate =
-    getVercelEnv(process.env.VERCEL_ENV) === VercelEnv.DEVELOPMENT &&
-    request.nextUrl.searchParams.get('force') === '1';
+  const forceRegenerate = isLocalDevServer() && request.nextUrl.searchParams.get('force') === '1';
 
   const video = await prisma.video.findFirst({
     where: {

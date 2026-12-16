@@ -25,6 +25,29 @@ export function getVercelEnv(envVar: string | undefined): VercelEnv {
 }
 
 /**
+ * Server-side "is this a local dev server" gate, for affordances that
+ * must never be reachable on a deployment: skipping cron auth, debug
+ * endpoints, and dev-only content regeneration.
+ *
+ * Unlike `getVercelEnv`, this fails closed. `getVercelEnv` maps a
+ * missing or unrecognized `VERCEL_ENV` to DEVELOPMENT, which is the
+ * right default for UX gating but would silently open these paths on
+ * any deployment that lacks the variable. Here a production build
+ * (`NODE_ENV=production`, which `next build` / `next start` always
+ * set) is never treated as local, and neither is an unrecognized
+ * `VERCEL_ENV` value.
+ */
+export function isLocalDevServer(
+  vercelEnv: string | undefined = process.env.VERCEL_ENV,
+  nodeEnv: string | undefined = process.env.NODE_ENV
+): boolean {
+  if (nodeEnv === 'production') {
+    return false;
+  }
+  return vercelEnv == null || vercelEnv.trim() === '' || vercelEnv === VercelEnv.DEVELOPMENT;
+}
+
+/**
  * Convenience for client-side gating. Reads `NEXT_PUBLIC_VERCEL_ENV`
  * which Next.js inlines at build time, so this is safe in client
  * components ("use client").

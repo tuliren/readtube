@@ -4,8 +4,19 @@ import {
   fetchSubtitleViaHtmlScraping,
   fetchSubtitleViaYoutubei,
 } from '@/lib/platforms/youtube/subtitles';
+import { isLocalDevServer } from '@/lib/vercelEnv';
 
+/**
+ * Debug endpoint for comparing the subtitle fetch methods by hand.
+ * Nothing in the app calls it, and it takes no auth, so it is served
+ * only by a local dev server: on a deployment it would be an open
+ * proxy that makes our servers fetch YouTube for anyone who asks.
+ */
 export async function GET(request: NextRequest) {
+  if (!isLocalDevServer()) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
+
   const videoId = request.nextUrl.searchParams.get('v');
   if (videoId == null) {
     console.error('[subtitle/GET] Missing query parameter v');
