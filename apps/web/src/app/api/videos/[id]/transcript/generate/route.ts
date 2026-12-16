@@ -5,6 +5,12 @@ import { getRun, start } from 'workflow/api';
 
 import { TRANSCRIPT_GENERATION_MODEL } from '@/constants';
 import { fetchVideoDurationSeconds } from '@/lib/platforms/youtube/videoDuration';
+import {
+  MONTHLY_GENERATED_TRANSCRIPT_MINUTES_QUOTA,
+  generationExceedsQuota,
+  getMonthlyCommittedGenerationMinutes,
+  getMonthlyQuotaPeriod,
+} from '@/lib/usage/quota';
 import { recordTranscriptRequest } from '@/lib/usage/userRequest';
 import { VercelEnv, getVercelEnv } from '@/lib/vercelEnv';
 import { videoReachableByUser } from '@/lib/videos/marks';
@@ -33,8 +39,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const { id } = await params;
 
   // Dev-only regeneration. In production a generated transcript is
-  // final (each run costs real money and there is no per-user cap yet),
-  // so this override is gated to the local dev server: it lets us
+  // final (each run costs real money), so this override is gated to the local dev server: it lets us
   // re-run generation over an existing transcript to test the pipeline.
   // The client sends `?force=1` from the dev-only Regenerate button; the
   // env gate here is the authority so a crafted request can't regenerate
@@ -141,6 +146,24 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     );
   }
 
+  // Monthly allowance, metered in video minutes. Checked only once a
+  // new run is actually about to start: tap-ins and already-transcribed
+  // videos cost nothing and return above.
+  const now = new Date();
+  const committedMinutes = await getMonthlyCommittedGenerationMinutes(prisma, userId, now);
+  if (generationExceedsQuota(committedMinutes, durationSeconds)) {
+    console.info(
+      `[transcript/generate/POST] User ${userId} over monthly generation quota (${committedMinutes} min used)`
+    );
+    return NextResponse.json(
+      {
+        error: quotaExceededMessage(committedMinutes, getMonthlyQuotaPeriod(now).end),
+        code: 'quota-exceeded',
+      },
+      { status: 429 }
+    );
+  }
+
   // Insert the pending audit row before starting so the workflow can
   // backfill usage/outcome. Best-effort — a failed audit write must
   // not block the user's generation.
@@ -206,4 +229,19 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   console.info(`[transcript/generate/POST] Started generation ${run.runId} for video ${id}`);
   return NextResponse.json({ status: 'generating' }, { status: 202 });
+}
+
+const resetFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+function quotaExceededMessage(committedMinutes: number, resetsAt: Date): string {
+  const quotaHours = MONTHLY_GENERATED_TRANSCRIPT_MINUTES_QUOTA / 60;
+  const remaining = Math.max(0, MONTHLY_GENERATED_TRANSCRIPT_MINUTES_QUOTA - committedMinutes);
+  return (
+    `This video would go past your monthly allowance of ${quotaHours} hours of AI transcription ` +
+    `(${remaining} minutes left). The allowance resets on ${resetFormatter.format(resetsAt)}.`
+  );
 }

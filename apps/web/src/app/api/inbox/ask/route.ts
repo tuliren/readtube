@@ -2,7 +2,7 @@ import { prisma } from '@readtube/database';
 import { embed, streamText } from 'ai';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { DEFAULT_AI_MODEL, DEFAULT_EMBEDDING_MODEL } from '@/constants';
+import { DEFAULT_AI_MODEL, DEFAULT_EMBEDDING_MODEL, MAX_ASK_QUESTION_LENGTH } from '@/constants';
 import { requireUserId } from '@/lib/auth';
 import { headerSafeJson } from '@/lib/http/headerSafeJson';
 
@@ -44,6 +44,13 @@ export async function POST(request: NextRequest) {
   if (question.length === 0) {
     console.error('[inbox/ask/POST] Missing question in body');
     return NextResponse.json({ error: 'Missing question' }, { status: 400 });
+  }
+  if (question.length > MAX_ASK_QUESTION_LENGTH) {
+    console.error(`[inbox/ask/POST] Question too long (${question.length} chars)`);
+    return NextResponse.json(
+      { error: `Keep the question under ${MAX_ASK_QUESTION_LENGTH} characters.` },
+      { status: 400 }
+    );
   }
 
   console.info(`[inbox/ask/POST] Asking inbox for user ${userId}: ${question.slice(0, 120)}`);

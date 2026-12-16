@@ -25,9 +25,12 @@ export const MONTHLY_GENERATION_QUOTA = 500;
  * minutes. Metered by duration rather than by video because generation
  * cost scales with length (~$0.35 per video hour; see DESIGN.md
  * "Cost"). Planned per plan: Free 0 h, Curator 5 h, Scholar 15 h.
- * There are no plans yet, so this is the Curator figure, shown on
- * /usage like {@link MONTHLY_GENERATION_QUOTA} and not enforced. Keep
- * in sync with the tier features in `components/Pricing.tsx`.
+ * There are no plans yet, so this is the Curator figure for everyone.
+ * It is shown on /usage and enforced by the transcript generate route
+ * (see {@link generationExceedsQuota}): this is the one paid model
+ * call a user can trigger on arbitrary input, so without a cap a
+ * single account could run up unbounded Gemini cost. Keep in sync with
+ * the tier features in `components/Pricing.tsx`.
  */
 export const MONTHLY_GENERATED_TRANSCRIPT_MINUTES_QUOTA = 5 * 60;
 
@@ -168,6 +171,48 @@ export async function getMonthlyGeneratedTranscriptUsage(
     videos: rows.length,
     minutes: toGeneratedMinutes(rows.map((row) => row.video.duration_seconds)),
   };
+}
+
+/**
+ * Video minutes of Gemini generation a user has committed to in the
+ * calendar month containing `now`: completed generations plus ones
+ * still in flight. The enforcement counterpart of
+ * {@link getMonthlyGeneratedTranscriptUsage}, which counts completed
+ * runs only. In-flight runs must count here, or a user could start
+ * many generations at once before any of them lands. A run that fails
+ * flips its row to FAILED and stops counting.
+ */
+export async function getMonthlyCommittedGenerationMinutes(
+  prisma: PrismaClient,
+  userId: string,
+  now: Date
+): Promise<number> {
+  const { start, end } = getMonthlyQuotaPeriod(now);
+  const rows = await prisma.userRequest.findMany({
+    where: {
+      user_id: userId,
+      type: UserRequestType.TRANSCRIPT,
+      model: { not: null },
+      outcome: UserRequestOutcome.GENERATED,
+      created_at: { gte: start, lt: end },
+    },
+    select: { video: { select: { duration_seconds: true } } },
+  });
+  return toGeneratedMinutes(rows.map((row) => row.video.duration_seconds));
+}
+
+/**
+ * True when generating a video of `durationSeconds` would take the
+ * user past their monthly allowance, given `committedMinutes` already
+ * used. The new video is metered like the rest: capped at
+ * {@link TRANSCRIPT_GENERATION_MAX_VIDEO_SECONDS}.
+ */
+export function generationExceedsQuota(
+  committedMinutes: number,
+  durationSeconds: number,
+  quotaMinutes: number = MONTHLY_GENERATED_TRANSCRIPT_MINUTES_QUOTA
+): boolean {
+  return committedMinutes + toGeneratedMinutes([durationSeconds]) > quotaMinutes;
 }
 
 /**

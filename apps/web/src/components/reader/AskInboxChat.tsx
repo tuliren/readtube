@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { MAX_ASK_QUESTION_LENGTH } from '@/constants';
 
 interface Citation {
   videoId: string;
@@ -171,6 +172,7 @@ export default function AskInboxChat() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            maxLength={MAX_ASK_QUESTION_LENGTH}
             placeholder={
               streaming ? 'Waiting for the previous answer…' : 'Ask anything about your inbox…'
             }
