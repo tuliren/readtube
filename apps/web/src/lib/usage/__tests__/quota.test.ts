@@ -5,8 +5,10 @@ import {
   MONTHLY_GENERATED_TRANSCRIPT_MINUTES_QUOTA,
   MONTHLY_GENERATION_QUOTA,
   countMonthlyCaptionFetches,
+  generationExceedsQuota,
   getGenerationUsage,
   getLifetimeUsage,
+  getMonthlyCommittedGenerationMinutes,
   getMonthlyGeneratedTranscriptUsage,
   getMonthlyQuotaPeriod,
   toGeneratedMinutes,
@@ -195,5 +197,48 @@ describe('getLifetimeUsage', () => {
       where: { user_id: 'user_abc' },
       _count: { _all: true },
     });
+  });
+});
+
+describe('getMonthlyCommittedGenerationMinutes', () => {
+  it('counts in-flight Gemini generations as well as completed ones', async () => {
+    const findMany = jest.fn().mockResolvedValue(withDurations([60 * 60, 20 * 60]));
+    const prisma = { userRequest: { findMany } } as unknown as PrismaClient;
+
+    const minutes = await getMonthlyCommittedGenerationMinutes(
+      prisma,
+      'user_abc',
+      new Date('2026-06-15T12:00:00.000Z')
+    );
+
+    expect(minutes).toBe(80);
+    expect(findMany).toHaveBeenCalledWith({
+      where: {
+        user_id: 'user_abc',
+        type: UserRequestType.TRANSCRIPT,
+        model: { not: null },
+        outcome: UserRequestOutcome.GENERATED,
+        created_at: JUNE_WINDOW,
+      },
+      select: { video: { select: { duration_seconds: true } } },
+    });
+  });
+});
+
+describe('generationExceedsQuota', () => {
+  const quota = MONTHLY_GENERATED_TRANSCRIPT_MINUTES_QUOTA;
+  it.each([
+    ['nothing used, short video', 0, 30 * 60, false],
+    ['lands exactly on the quota', quota - 30, 30 * 60, false],
+    ['one minute over', quota - 30, 31 * 60, true],
+    ['quota already used up', quota, 60, true],
+    [
+      'over-cap video is metered at the cap',
+      quota - TRANSCRIPT_GENERATION_MAX_VIDEO_SECONDS / 60,
+      TRANSCRIPT_GENERATION_MAX_VIDEO_SECONDS * 2,
+      false,
+    ],
+  ])('%s', (_name, committed, duration, expected) => {
+    expect(generationExceedsQuota(committed, duration)).toBe(expected);
   });
 });

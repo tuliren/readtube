@@ -35,10 +35,10 @@ const resetFormatter = new Intl.DateTimeFormat('en-US', {
 });
 
 /**
- * Read-only meter for one monthly generation quota. Purely
- * informational — no warning styling or limit enforcement yet (see
- * T-483). The fill is clamped to 100% so an over-quota month (while
- * limits aren't enforced) still renders a sane bar.
+ * Read-only meter for one monthly generation quota. No warning styling
+ * yet (see T-483). The caption-fetch quota isn't enforced, and an
+ * in-flight generation can land past the AI transcription allowance,
+ * so the fill is clamped to 100% to keep an over-quota month sane.
  */
 export default function UsageMeter({
   title,

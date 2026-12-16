@@ -271,3 +271,11 @@ export const MAX_SECTION_WORDS = SECTION_TARGET_WORDS * 2;
  * larger sections) or lower for finer-grained sections.
  */
 export const TOPIC_BOUNDARY_DISTANCE = 0.4;
+
+/**
+ * Longest question Ask-my-inbox accepts. The question is embedded and
+ * sent to the model verbatim, so without a cap a single request could
+ * carry a multi-megabyte prompt at our expense. The input field uses
+ * the same limit.
+ */
+export const MAX_ASK_QUESTION_LENGTH = 1000;
