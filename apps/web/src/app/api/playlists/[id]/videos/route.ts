@@ -2,6 +2,7 @@ import { Prisma, prisma } from '@readtube/database';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { requireUserId } from '@/lib/auth';
+import { videoReachableByUser } from '@/lib/videos/marks';
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -10,6 +11,12 @@ interface Params {
 /**
  * Add a video to a playlist. Playlist membership implies the
  * video is part of the user's personal library.
+ *
+ * The video must already be reachable by the user (subscription,
+ * library, or their own mark). Playlist membership is itself one of
+ * the reachability arms, so without this check any video id would
+ * become readable, along with its transcript, summary, article, and
+ * the paid generation routes, just by filing it into a playlist.
  */
 export async function POST(request: NextRequest, { params }: Params) {
   const authResult = await requireUserId();
@@ -45,9 +52,12 @@ export async function POST(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'Playlist not found' }, { status: 404 });
   }
 
-  const video = await prisma.video.findUnique({ where: { id: videoId }, select: { id: true } });
+  const video = await prisma.video.findFirst({
+    where: { id: videoId, ...videoReachableByUser(userId) },
+    select: { id: true },
+  });
   if (video == null) {
-    console.error(`[playlists/videos/POST] Video ${videoId} not found`);
+    console.error(`[playlists/videos/POST] Video ${videoId} not accessible by user ${userId}`);
     return NextResponse.json({ error: 'Video not found' }, { status: 404 });
   }
 
