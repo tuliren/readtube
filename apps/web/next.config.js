@@ -89,6 +89,25 @@ module.exports = withWorkflow({
           key: 'X-Frame-Options',
           value: 'DENY',
         },
+        // Stop browsers from MIME-sniffing a response into a type it
+        // wasn't served as (e.g. running an API or markdown response as
+        // script or HTML).
+        {
+          key: 'X-Content-Type-Options',
+          value: 'nosniff',
+        },
+        // Full URLs (video and playlist ids, search terms) stay on our
+        // origin; other sites only see the origin. This is the browser
+        // default, made explicit so it can't regress.
+        {
+          key: 'Referrer-Policy',
+          value: 'strict-origin-when-cross-origin',
+        },
+        // Nothing in the app uses these; deny them to every frame.
+        {
+          key: 'Permissions-Policy',
+          value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+        },
       ],
     },
     // Pages that serve HTML or markdown from one URL depending on the
