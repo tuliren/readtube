@@ -1,4 +1,4 @@
-import type { Decorator } from '@storybook/nextjs';
+import type { Decorator } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 import { SWRConfig } from 'swr';
 

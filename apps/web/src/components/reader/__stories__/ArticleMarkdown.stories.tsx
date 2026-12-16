@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/nextjs';
+import { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, within } from 'storybook/test';
 
 import ArticleMarkdown from '@/components/reader/ArticleMarkdown';
@@ -106,7 +106,9 @@ export const ChineseEmphasis: Story = {
   play: async ({ canvasElement }) => {
     const strongs = canvasElement.querySelectorAll('strong');
     await expect(strongs.length).toBe(2);
-    await expect(strongs[0]?.textContent).toBe('“快性胰岛素抵抗”和“慢性胰岛素抵抗”');
+    // remarkPanguSpacing pads the full-width quotes from the ideograph
+    // between them.
+    await expect(strongs[0]?.textContent).toBe('“快性胰岛素抵抗” 和 “慢性胰岛素抵抗”');
     await expect(strongs[1]?.textContent).toBe('神经酰胺');
     // No stray literal markers survived.
     await expect(canvasElement.textContent).not.toContain('**');

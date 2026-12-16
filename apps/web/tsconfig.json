@@ -19,5 +19,5 @@
     "postcss.config.mjs",
     "tailwind.config.cjs"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "vitest.config.ts", "vitest.shims.d.ts"]
 }

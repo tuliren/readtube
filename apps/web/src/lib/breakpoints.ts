@@ -5,6 +5,4 @@
 //   - components/inbox/SidebarContext.tsx (the matchMedia check that
 //     drives `useSidebar().isMobile`)
 // Change this one value to move the breakpoint across every surface.
-const MOBILE_BREAKPOINT = 600;
-
-module.exports = { MOBILE_BREAKPOINT };
+export const MOBILE_BREAKPOINT = 600;

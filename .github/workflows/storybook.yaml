@@ -52,22 +52,20 @@ jobs:
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-1.56.1
+          key: playwright-${{ runner.os }}-1.66.0
       - name: Install playwright
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps
+        working-directory: apps/web
+        run: yarn playwright install --with-deps chromium
       - name: Set up main database
         working-directory: packages/database
         run: yarn db:generate
+      - name: Run story tests
+        working-directory: apps/web
+        run: yarn test:storybook
       - name: Build storybook
         working-directory: apps/web
         run: yarn build-storybook --stats-json
-      - name: Serve storybook and run tests
-        working-directory: apps/web
-        run: |
-          npx concurrently -k -s first -n "SB,TEST" -c "green,blue" \
-            "npx http-server storybook-static -p 6006" \
-            "npx wait-on tcp:127.0.0.1:6006 && npm run test:storybook"
       - name: Run chromatic
         uses: chromaui/action@latest
         with:
