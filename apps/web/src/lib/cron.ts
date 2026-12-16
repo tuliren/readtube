@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 
 import { isEmptyString } from '@/lib/string';
-import { VercelEnv, getVercelEnv } from '@/lib/vercelEnv';
+import { isLocalDevServer } from '@/lib/vercelEnv';
 
 /**
  * Bearer-token verification for cron-driven API routes.
@@ -13,21 +13,18 @@ import { VercelEnv, getVercelEnv } from '@/lib/vercelEnv';
  * which character differs — protects against timing attacks against
  * the cron endpoint.
  *
- * In local development we skip the check entirely so a developer can
+ * On a local dev server we skip the check entirely so a developer can
  * `curl http://localhost:3000/api/cron/refresh-channels` without
- * having to copy the secret out of .env. Production behavior is
- * unchanged because Vercel sets `VERCEL_ENV=production` for prod
- * deploys (and `preview` for branches), and only `development`
- * skips.
+ * having to copy the secret out of .env. `isLocalDevServer` fails
+ * closed: a production build, or a deployment with an unrecognized
+ * `VERCEL_ENV`, always requires the secret.
  *
  * Returns true if the request is authorized to run the cron, false
  * otherwise. Callers map false → 401.
  */
 export function verifyCronRequest(request: Request): boolean {
-  // Skip verification entirely in dev — local testing convenience.
-  // Vercel auto-injects VERCEL_ENV on every deployment; locally it
-  // is undefined and getVercelEnv falls back to DEVELOPMENT.
-  if (getVercelEnv(process.env.VERCEL_ENV) === VercelEnv.DEVELOPMENT) {
+  // Skip verification on a local dev server — testing convenience.
+  if (isLocalDevServer()) {
     return true;
   }
 
