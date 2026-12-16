@@ -35,6 +35,10 @@ module.exports = [
       '*.config.js',
       '*.config.cjs',
       '*.config.mjs',
+      // Kept out of tsconfig.json so `next build` doesn't type check it:
+      // Vercel's install can leave two vitest copies whose types clash.
+      'vitest.config.ts',
+      'vitest.shims.d.ts',
       '.storybook/**',
       '.next',
       // Build / tooling outputs — not meaningful to lint, and walking
