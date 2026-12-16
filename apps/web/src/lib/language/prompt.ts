@@ -55,9 +55,7 @@ export function buildLanguageRule(target: string | null, sourceLanguage?: string
  *  - `target`: a specific BCP-47-ish code.
  */
 export type LanguageQuery =
-  | { kind: 'unspecified' }
-  | { kind: 'original' }
-  | { kind: 'target'; code: string };
+  { kind: 'unspecified' } | { kind: 'original' } | { kind: 'target'; code: string };
 
 export function parseLanguageQuery(raw: string | null | undefined): LanguageQuery {
   if (raw == null) {

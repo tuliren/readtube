@@ -142,8 +142,7 @@ async function cachedTranscriptResponse(
   withGeneration: boolean
 ): Promise<NextResponse> {
   let generation:
-    | { state: 'idle' | 'generating' | 'failed'; errorMessage: string | null }
-    | undefined;
+    { state: 'idle' | 'generating' | 'failed'; errorMessage: string | null } | undefined;
   if (withGeneration) {
     const active = await findActiveTranscriptGeneration(prisma, video.id);
     const state =

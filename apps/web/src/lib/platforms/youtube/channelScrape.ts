@@ -385,8 +385,7 @@ function extractLockupAired(lockup: YtData): ScrapedVideo | null {
   }
 
   const overlays = ((lockup.contentImage as YtData)?.thumbnailViewModel as YtData)?.overlays as
-    | YtData[]
-    | undefined;
+    YtData[] | undefined;
   let durationSeconds: number | null = null;
   if (overlays != null) {
     for (const overlay of overlays) {
@@ -400,8 +399,7 @@ function extractLockupAired(lockup: YtData): ScrapedVideo | null {
       }
       for (const badge of badges) {
         const text = ((badge as YtData).thumbnailBadgeViewModel as YtData)?.text as
-          | string
-          | undefined;
+          string | undefined;
         const parsed = parseDurationText(text);
         if (parsed != null) {
           durationSeconds = parsed;
@@ -431,8 +429,7 @@ function extractVideosFromInitialData(data: YtData): {
   memberOnlyVideoIds: string[];
 } {
   const tabs = ((data.contents as YtData)?.twoColumnBrowseResultsRenderer as YtData)?.tabs as
-    | YtData[]
-    | undefined;
+    YtData[] | undefined;
   if (!tabs) {
     return { videos: [], upcomingVideoIds: [], memberOnlyVideoIds: [] };
   }
