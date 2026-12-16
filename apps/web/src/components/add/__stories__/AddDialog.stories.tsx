@@ -82,12 +82,10 @@ export const Unrecognized: Story = {
 export const ServerError: Story = {
   args: {
     initialUrl: CHANNEL_LINK,
-    onSubmit: fn(
-      async (): Promise<AddEntityResult> => ({
-        ok: false,
-        error: 'You already follow this channel.',
-      })
-    ),
+    onSubmit: fn(async (): Promise<AddEntityResult> => ({
+      ok: false,
+      error: 'You already follow this channel.',
+    })),
   },
   play: async () => {
     const body = within(document.body);

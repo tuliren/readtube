@@ -37,8 +37,7 @@ function pruneRaw(raw: unknown): unknown {
   const cloned = JSON.parse(JSON.stringify(raw)) as Record<string, unknown>;
   // response → data (outer) → data (inner) → item[]
   const inner = (cloned?.data as Record<string, unknown> | undefined)?.data as
-    | Record<string, unknown>
-    | undefined;
+    Record<string, unknown> | undefined;
   const items = inner?.item;
   if (Array.isArray(items)) {
     for (const it of items) {
