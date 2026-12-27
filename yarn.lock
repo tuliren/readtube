@@ -773,17 +773,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@chromatic-com/storybook@npm:^5.6.1":
-  version: 5.6.1
-  resolution: "@chromatic-com/storybook@npm:5.6.1"
+"@chromatic-com/storybook@npm:^5.6.2":
+  version: 5.6.2
+  resolution: "@chromatic-com/storybook@npm:5.6.2"
   dependencies:
     "@neoconfetti/react": "npm:^1.0.0"
     chromatic: "npm:^18.12.1"
     jsonfile: "npm:^6.1.0"
     strip-ansi: "npm:^7.1.0"
   peerDependencies:
-    storybook: ^0.0.0-0 || ^10.1.0 || ^10.1.0-0 || ^10.2.0-0 || ^10.3.0-0 || ^10.4.0-0 || ^10.5.0-0 || ^10.6.0-0 || ^11.0.0-0 || ^11.1.0-0
-  checksum: 10c0/1a690b867f254fa0f436effb8c1756e49992ae8dc7c3bd6f4529679ab649a6a939e288a86e4714ed569ae6f5a6fd5f48fb1445f6c3dfc0c8c2534e56e6ecd411
+    storybook: ^0.0.0-0 || ^10.1.0 || ^10.1.0-0 || ^10.2.0-0 || ^10.3.0-0 || ^10.4.0-0 || ^10.5.0-0 || ^10.6.0-0 || ^11.0.0-0 || ^11.1.0-0 || ^11.2.0-0 || ^11.5.0-0 || ^11.6.0-0
+  checksum: 10c0/f32134c471abf6bf96ab925848525ed3c2aefd2dc72a27fa633ef69b29b3a127c20656e7f4c5044426db451c593850a4fd44c1b63b271a8d7e4155fac6bd34ec
   languageName: node
   linkType: hard
 
@@ -4957,7 +4957,7 @@ __metadata:
   resolution: "@readtube/web@workspace:apps/web"
   dependencies:
     "@babel/core": "npm:^8.1.7"
-    "@chromatic-com/storybook": "npm:^5.6.1"
+    "@chromatic-com/storybook": "npm:^5.6.2"
     "@clerk/nextjs": "npm:^7.5.9"
     "@dnd-kit/core": "npm:^6.3.1"
     "@headlessui/react": "npm:^2.2.10"
@@ -4979,11 +4979,11 @@ __metadata:
     "@readtube/jest-presets": "npm:*"
     "@readtube/lib": "npm:*"
     "@readtube/typescript-config": "npm:*"
-    "@storybook/addon-docs": "npm:^11.0.7"
-    "@storybook/addon-links": "npm:^11.0.7"
-    "@storybook/addon-vitest": "npm:^11.0.7"
-    "@storybook/nextjs-vite": "npm:^11.0.7"
-    "@storybook/react": "npm:^11.0.7"
+    "@storybook/addon-docs": "npm:^11.1.0"
+    "@storybook/addon-links": "npm:^11.1.0"
+    "@storybook/addon-vitest": "npm:^11.1.0"
+    "@storybook/nextjs-vite": "npm:^11.1.0"
+    "@storybook/react": "npm:^11.1.0"
     "@swc/core": "npm:^1.16.18"
     "@tailwindcss/postcss": "npm:^4.3.5"
     "@tailwindcss/typography": "npm:^0.5.19"
@@ -5003,7 +5003,7 @@ __metadata:
     dotenv: "npm:^18.0.9"
     eslint: "npm:^9.39.4"
     eslint-plugin-jest: "npm:^29.15.2"
-    eslint-plugin-storybook: "npm:^11.0.7"
+    eslint-plugin-storybook: "npm:^11.1.0"
     fast-xml-parser: "npm:^5.12.0"
     franc: "npm:^6.2.0"
     iso-639-3: "npm:^3.0.1"
@@ -5029,7 +5029,7 @@ __metadata:
     remark-gfm: "npm:^4.0.1"
     remark-math: "npm:^6.0.0"
     sonner: "npm:^2.0.7"
-    storybook: "npm:^11.0.7"
+    storybook: "npm:^11.1.0"
     svix: "npm:^2.9.1"
     swr: "npm:^2.4.1"
     tailwind-merge: "npm:^3.7.3"
@@ -5237,7 +5237,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/addon-docs@npm:^11.0.7":
+"@storybook/addon-docs@npm:^11.1.0":
   version: 11.1.0
   resolution: "@storybook/addon-docs@npm:11.1.0"
   dependencies:
@@ -5256,7 +5256,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/addon-links@npm:^11.0.7":
+"@storybook/addon-links@npm:^11.1.0":
   version: 11.1.0
   resolution: "@storybook/addon-links@npm:11.1.0"
   peerDependencies:
@@ -5272,7 +5272,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/addon-vitest@npm:^11.0.7":
+"@storybook/addon-vitest@npm:^11.1.0":
   version: 11.1.0
   resolution: "@storybook/addon-vitest@npm:11.1.0"
   dependencies:
@@ -5319,7 +5319,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/nextjs-vite@npm:^11.0.7":
+"@storybook/nextjs-vite@npm:^11.1.0":
   version: 11.1.0
   resolution: "@storybook/nextjs-vite@npm:11.1.0"
   dependencies:
@@ -5381,7 +5381,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/react@npm:11.1.0, @storybook/react@npm:^11.0.7":
+"@storybook/react@npm:11.1.0, @storybook/react@npm:^11.1.0":
   version: 11.1.0
   resolution: "@storybook/react@npm:11.1.0"
   peerDependencies:
@@ -10171,7 +10171,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-storybook@npm:^11.0.7":
+"eslint-plugin-storybook@npm:^11.1.0":
   version: 11.1.0
   resolution: "eslint-plugin-storybook@npm:11.1.0"
   dependencies:
@@ -16371,7 +16371,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"storybook@npm:^11.0.7":
+"storybook@npm:^11.1.0":
   version: 11.1.0
   resolution: "storybook@npm:11.1.0"
   dependencies:
