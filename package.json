@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "benchmark:summary": "yarn workspace @readtube/web benchmark:summary",
+    "benchmark:summary:grade": "yarn workspace @readtube/web benchmark:summary:grade",
     "build": "turbo build",
     "dev": "turbo dev",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,sql}\" --log-level=warn",

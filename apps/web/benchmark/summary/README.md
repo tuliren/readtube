@@ -6,6 +6,21 @@ It exists because some failures are random. A prompt can produce a good summary 
 
 ## Running it
 
+There are two ways to run it. They generate summaries the same way and differ in who grades them.
+
+| | Judge | Compared with |
+| --- | --- | --- |
+| `/benchmark-summary` in Claude Code | Claude in your session, Opus 5.6 or later | The baseline's summaries, graded again in the same session |
+| `yarn benchmark:summary` or the GitHub Action | `JUDGE_MODEL` through the AI Gateway | The scores in `baseline.json` |
+
+Prefer the skill when you change a prompt or model. The script needs no one at the keyboard, and its judge is pinned so that its scores stay comparable over time.
+
+### With Claude as the judge
+
+Run `/benchmark-summary`, with any of the script's options after it. The model behind a session changes over time, so its scores can't be held against stored ones. Instead, `prepare` shuffles the new summaries together with those in `baseline-summaries.json` and hides which is which, and Claude grades them all. Thin summaries are still compared with `baseline.json`, since they are counted rather than judged.
+
+### With the script
+
 Locally, with `AI_GATEWAY_API_KEY` in `apps/web/.env.development`:
 
 ```bash
@@ -40,7 +55,7 @@ Grading is done by a model, so compare versions with each other rather than read
 
 ## Updating the baseline
 
-When a prompt or model change is intentional and the results are acceptable, run `yarn benchmark:summary --update-baseline --runs 30 --graded-runs 6` and commit `baseline.json` in the same PR. The larger run keeps chance out of the numbers that later runs are held to. A change to the cases or to the grading model also needs a new baseline, because results from different cases or graders can't be compared. A unit test fails until it is updated.
+When a prompt or model change is intentional and the results are acceptable, run `yarn benchmark:summary --update-baseline --runs 30 --graded-runs 6` and commit `baseline.json` and `baseline-summaries.json` in the same PR. The larger run keeps chance out of the numbers that later runs are held to. A change to the cases or to the grading model also needs a new baseline, because results from different cases or graders can't be compared. A unit test fails until it is updated.
 
 ## Cases
 

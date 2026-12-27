@@ -8,7 +8,7 @@ import type { AnswerKeyPoint, BenchmarkCase } from '@/lib/benchmark/summary/case
  *  never grades its own writing. Changing it invalidates the baseline. */
 export const JUDGE_MODEL = 'anthropic/claude-sonnet-5.6';
 
-const gradeSchema = z.object({
+export const gradeSchema = z.object({
   points: z.array(
     z.object({
       n: z.number().describe('Number of the point in the answer key.'),
@@ -72,11 +72,14 @@ export function scoreGrade(points: readonly AnswerKeyPoint[], raw: RawGrade): Gr
   };
 }
 
-export function buildJudgePrompt(testCase: BenchmarkCase, summary: string): string {
-  return `Grade a summary of a video against the video's transcript. The summary may be in another language than the transcript; judge meaning only. Ignore length, layout, and style.
+/** Shared by the API judge and the skill's grading sheets. */
+export const GRADING_TASK = `Grade a summary of a video against the video's transcript. The summary may be in another language than the transcript; judge meaning only. Ignore length, layout, and style.
 
 1. For each numbered point in the answer key, say whether the summary conveys it. Return one result per point.
-2. Count the factual claims in the summary, and list those the transcript contradicts or does not support. Reasonable paraphrase is fine.
+2. Count the factual claims in the summary, and list those the transcript contradicts or does not support. Reasonable paraphrase is fine.`;
+
+export function buildJudgePrompt(testCase: BenchmarkCase, summary: string): string {
+  return `${GRADING_TASK}
 
 Answer key:
 ${testCase.points.map((p, i) => `${i + 1}. ${p.point}`).join('\n')}

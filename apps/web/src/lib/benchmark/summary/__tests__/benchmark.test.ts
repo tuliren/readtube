@@ -1,8 +1,17 @@
-import { readFileSync, readdirSync } from 'fs';
+import { readdirSync } from 'fs';
 import path from 'path';
 
-import { type BenchmarkCase, hashCases, parseBenchmarkCase } from '@/lib/benchmark/summary/cases';
+import {
+  type SummarySample,
+  blindCase,
+  parseBlindGrades,
+  pickSamples,
+  regradeBaseline,
+  renderGradingSheet,
+} from '@/lib/benchmark/summary/blind';
+import { type BenchmarkCase, hashCases } from '@/lib/benchmark/summary/cases';
 import { type Baseline, baselineMismatch, findRegressions } from '@/lib/benchmark/summary/compare';
+import { loadBaseline, loadBaselineSummaries, loadCases } from '@/lib/benchmark/summary/files';
 import { type Grade, JUDGE_MODEL, scoreGrade } from '@/lib/benchmark/summary/grade';
 import {
   type BenchmarkRun,
@@ -12,8 +21,7 @@ import {
 } from '@/lib/benchmark/summary/metrics';
 import { type BenchmarkReport, inline, renderReport } from '@/lib/benchmark/summary/report';
 
-const BENCHMARK_DIR = path.join(__dirname, '../../../../../benchmark/summary');
-const CASES_DIR = path.join(BENCHMARK_DIR, 'cases');
+const CASES_DIR = path.join(__dirname, '../../../../../benchmark/summary/cases');
 
 const testCase: BenchmarkCase = {
   id: 'case-a',
@@ -65,23 +73,24 @@ const metrics: LanguageMetrics = {
   meanCostUsd: 0.002,
 };
 
-describe('committed cases', () => {
-  const files = readdirSync(CASES_DIR);
-  const cases = files.map((file) =>
-    parseBenchmarkCase(readFileSync(path.join(CASES_DIR, file), 'utf8'))
-  );
+describe('committed files', () => {
+  const cases = loadCases();
+  const casesHash = hashCases(cases);
 
-  it('are valid and named after their id', () => {
-    expect(files).toEqual(cases.map((c) => `${c.id}.json`));
+  it('name each case after its id', () => {
+    const names = readdirSync(CASES_DIR).map((file) => path.parse(file).name);
+    expect(names.sort()).toEqual(cases.map((c) => c.id).sort());
   });
 
-  it('match the committed baseline', () => {
-    const baseline = JSON.parse(
-      readFileSync(path.join(BENCHMARK_DIR, 'baseline.json'), 'utf8')
-    ) as Baseline;
-    expect(
-      baselineMismatch(baseline, { judgeModel: JUDGE_MODEL, casesHash: hashCases(cases) })
-    ).toBeNull();
+  it('have a baseline for the current cases and judge', () => {
+    expect(baselineMismatch(loadBaseline(), { judgeModel: JUDGE_MODEL, casesHash })).toBeNull();
+  });
+
+  it('have baseline summaries from the same setup as the baseline', () => {
+    const { promptVersion, model } = loadBaseline()!;
+    const { summaries, ...identity } = loadBaselineSummaries()!;
+    expect(identity).toEqual({ promptVersion, model, casesHash });
+    expect(new Set(summaries.map((s) => s.caseId))).toEqual(new Set(cases.map((c) => c.id)));
   });
 });
 
@@ -256,5 +265,84 @@ describe('inline', () => {
     ['</details>', '&lt;/details>'],
   ])('escapes %j', (input, expected) => {
     expect(inline(input)).toBe(expected);
+  });
+});
+
+describe('pickSamples', () => {
+  it('takes the first two complete summaries of each case and language', () => {
+    const runs = [
+      buildRun({ run: 3 }),
+      buildRun({ run: 2 }),
+      buildRun({ run: 1 }),
+      buildRun({ run: 0, full: 'thin' }),
+      buildRun({ run: 0, language: 'zh-Hans' }),
+    ];
+    expect(pickSamples(runs).map((s) => `${s.language} ${s.run}`)).toEqual([
+      'zh-Hans 0',
+      'en 1',
+      'en 2',
+    ]);
+  });
+});
+
+describe('blindCase', () => {
+  const sample = (overrides: Partial<SummarySample>): SummarySample => ({
+    caseId: 'case-a',
+    language: 'en',
+    run: 0,
+    full: 'text',
+    ...overrides,
+  });
+  const baseline = [
+    sample({ full: 'old' }),
+    sample({ full: 'old ja', language: 'ja' }),
+    sample({ full: 'old b', caseId: 'case-b' }),
+  ];
+  const current = [sample({ full: 'new' })];
+
+  it('mixes both sides, limited to the languages of this run', () => {
+    const blinded = blindCase('case-a', baseline, current, () => 0);
+    expect(blinded.map((s) => [s.label, s.side, s.full])).toEqual([
+      ['S1', 'current', 'new'],
+      ['S2', 'baseline', 'old'],
+    ]);
+  });
+
+  it('gives the judge a sheet that does not say which side is which', () => {
+    const sheet = renderGradingSheet(testCase, blindCase('case-a', baseline, current), 'out.json');
+    expect(sheet).toContain('1. First core');
+    expect(sheet).toContain('## Summary S2');
+    expect(sheet).not.toMatch(/baseline|current/i);
+  });
+});
+
+describe('parseBlindGrades', () => {
+  const verdict = (ns: number[]) => ({
+    points: ns.map((n) => ({ n, covered: 'yes' })),
+    claims: 3,
+    errors: [],
+  });
+
+  it('scores each summary', () => {
+    const json = JSON.stringify({ S1: verdict([1, 2, 3]) });
+    expect(parseBlindGrades(testCase, ['S1'], json).get('S1')?.coreCoverage).toBe(1);
+  });
+
+  it.each([
+    ['a missing summary', { S1: verdict([1, 2, 3]) }, 'S2: missing or malformed grade'],
+    ['a skipped point', { S1: verdict([1, 2, 3]), S2: verdict([1]) }, 'points 2, 3'],
+  ])('rejects %s', (_, grades, expected) => {
+    expect(() => parseBlindGrades(testCase, ['S1', 'S2'], JSON.stringify(grades))).toThrow(
+      expected
+    );
+  });
+});
+
+describe('regradeBaseline', () => {
+  it('replaces graded scores, keeps counted ones, and drops ungraded languages', () => {
+    const regraded = { ...metrics, runs: 2, thinRate: 0, gradedRuns: 2, coreCoverage: 0.9 };
+    expect(regradeBaseline({ en: metrics, ja: metrics }, { en: regraded })).toEqual({
+      en: { ...metrics, gradedRuns: 2, coreCoverage: 0.9 },
+    });
   });
 });

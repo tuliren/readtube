@@ -15,20 +15,21 @@
  *   yarn benchmark:summary --update-baseline
  */
 import { InvalidArgumentError, program } from 'commander';
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from 'fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'fs';
 import path from 'path';
 
 import { DEFAULT_AI_MODEL } from '@/constants';
 import { generateSummary } from '@/lib/ai/generateSummary';
-import { type BenchmarkCase, hashCases, parseBenchmarkCase } from '@/lib/benchmark/summary/cases';
+import { type BaselineSummaries, pickSamples } from '@/lib/benchmark/summary/blind';
+import { type BenchmarkCase, hashCases } from '@/lib/benchmark/summary/cases';
 import { type Baseline, baselineMismatch } from '@/lib/benchmark/summary/compare';
+import {
+  BASELINE_PATH,
+  BASELINE_SUMMARIES_PATH,
+  type BenchmarkRunFile,
+  loadBaseline,
+  loadCases,
+} from '@/lib/benchmark/summary/files';
 import { JUDGE_MODEL, gradeSummary } from '@/lib/benchmark/summary/grade';
 import { type BenchmarkRun, aggregateByLanguage, isThin } from '@/lib/benchmark/summary/metrics';
 import {
@@ -40,9 +41,6 @@ import { TARGET_LANGUAGES } from '@/lib/language/names';
 import { buildSummaryPrompt } from '@/lib/workflows/summary/buildPrompt';
 import { SUMMARY_FIELDS, SUMMARY_PROMPT_VERSION } from '@/lib/workflows/summary/promptSections';
 
-const BENCHMARK_DIR = path.join(__dirname, '..', 'benchmark', 'summary');
-const CASES_DIR = path.join(BENCHMARK_DIR, 'cases');
-const BASELINE_PATH = path.join(BENCHMARK_DIR, 'baseline.json');
 const OUTPUT_DIR = path.join(__dirname, 'output');
 
 const CALL_TIMEOUT_MS = 180_000;
@@ -85,23 +83,6 @@ function parseCount(min: number) {
     }
     return count;
   };
-}
-
-function loadCases(ids: string[] | undefined): BenchmarkCase[] {
-  const all = readdirSync(CASES_DIR)
-    .filter((file) => file.endsWith('.json'))
-    .sort()
-    .map((file) => parseBenchmarkCase(readFileSync(path.join(CASES_DIR, file), 'utf8')));
-  if (ids == null) {
-    return all;
-  }
-  const unknown = ids.filter((id) => !all.some((c) => c.id === id));
-  if (ids.length === 0 || unknown.length > 0) {
-    throw new Error(
-      `Unknown cases: "${unknown.join(', ')}". Use: ${all.map((c) => c.id).join(', ')}`
-    );
-  }
-  return all.filter((c) => ids.includes(c.id));
 }
 
 async function withRetries<T>(call: () => Promise<T>): Promise<T> {
@@ -243,9 +224,7 @@ async function main(): Promise<void> {
     judgeModel: JUDGE_MODEL,
     casesHash: hashCases(cases),
   };
-  const baseline = existsSync(BASELINE_PATH)
-    ? (JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) as Baseline)
-    : null;
+  const baseline = loadBaseline();
   const report: BenchmarkReport = {
     ...identity,
     cases,
@@ -261,7 +240,16 @@ async function main(): Promise<void> {
   mkdirSync(OUTPUT_DIR, { recursive: true });
   const outputBase = path.join(OUTPUT_DIR, `benchmark-summary-${Date.now()}`);
   writeFileSync(`${outputBase}.md`, markdown);
-  writeFileSync(`${outputBase}.json`, `${JSON.stringify(runs, null, 2)}\n`);
+  const runFile: BenchmarkRunFile = {
+    promptVersion: identity.promptVersion,
+    model: identity.model,
+    casesHash: identity.casesHash,
+    caseIds: cases.map((c) => c.id),
+    failures,
+    totalCostUsd,
+    runs,
+  };
+  writeFileSync(`${outputBase}.json`, `${JSON.stringify(runFile, null, 2)}\n`);
   console.log(`\n${markdown}\nReport:    ${outputBase}.md\nSummaries: ${outputBase}.json`);
   if (process.env.GITHUB_STEP_SUMMARY != null) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown);
@@ -279,7 +267,14 @@ async function main(): Promise<void> {
       metrics: report.metrics,
     };
     writeFileSync(BASELINE_PATH, `${JSON.stringify(updated, null, 2)}\n`);
-    console.log(`Baseline:  ${BASELINE_PATH}`);
+    const samples: BaselineSummaries = {
+      promptVersion: identity.promptVersion,
+      model: identity.model,
+      casesHash: identity.casesHash,
+      summaries: pickSamples(runs),
+    };
+    writeFileSync(BASELINE_SUMMARIES_PATH, `${JSON.stringify(samples, null, 2)}\n`);
+    console.log(`Baseline:  ${BASELINE_PATH}\n           ${BASELINE_SUMMARIES_PATH}`);
     return;
   }
   if (reportRegressions(report).length > 0) {

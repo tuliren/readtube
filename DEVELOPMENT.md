@@ -127,7 +127,7 @@ Run it for any change to a generation prompt or model. It generates summaries of
 yarn benchmark:summary
 ```
 
-It also runs as the **Benchmark summaries** GitHub Action, which needs the `AI_GATEWAY_API_KEY` repository secret. See [apps/web/benchmark/summary/README.md](apps/web/benchmark/summary/README.md).
+In Claude Code, prefer the `/benchmark-summary` skill, which has Claude grade the summaries instead of an API judge. The benchmark also runs as the **Benchmark summaries** GitHub Action, which needs the `AI_GATEWAY_API_KEY` repository secret. See [apps/web/benchmark/summary/README.md](apps/web/benchmark/summary/README.md).
 
 ## Scripts
 
