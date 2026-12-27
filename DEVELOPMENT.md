@@ -119,6 +119,16 @@ yarn test
 yarn integrationTest
 ```
 
+### Summary benchmark
+
+Run it for any change to a generation prompt or model. It generates summaries of fictional transcripts, scores them, and compares the result with the committed baseline.
+
+```bash
+yarn benchmark:summary
+```
+
+It also runs as the **Benchmark summaries** GitHub Action, which needs the `AI_GATEWAY_API_KEY` repository secret. See [apps/web/benchmark/summary/README.md](apps/web/benchmark/summary/README.md).
+
 ## Scripts
 
 One-off scripts live in `apps/web/scripts`.

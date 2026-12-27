@@ -1,0 +1,77 @@
+name: Benchmark summaries
+
+run-name: Benchmark summaries (${{ inputs.model || 'default model' }}, ${{ github.ref_name }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: AI Gateway model slug (empty uses DEFAULT_AI_MODEL)
+        type: string
+        default: ''
+      languages:
+        description: Comma-separated target languages
+        type: string
+        default: zh-Hans,en
+      runs:
+        description: Summaries per case and language
+        type: string
+        default: '10'
+      graded_runs:
+        description: How many of those to grade
+        type: string
+        default: '2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HUSKY: 0
+  CI: 1
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Enable corepack
+        run: corepack enable
+      - name: Setup node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          check-latest: true
+          cache: yarn
+      - name: Install dependencies
+        run: yarn install --immutable
+      - name: Run benchmark
+        working-directory: apps/web
+        env:
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          MODEL: ${{ inputs.model }}
+          LANGUAGES: ${{ inputs.languages }}
+          RUNS: ${{ inputs.runs }}
+          GRADED_RUNS: ${{ inputs.graded_runs }}
+        run: |
+          if [ -z "$AI_GATEWAY_API_KEY" ]; then
+            echo "::error::Add the AI_GATEWAY_API_KEY repository secret to run the benchmark."
+            exit 1
+          fi
+          yarn tsx -r tsconfig-paths/register scripts/benchmarkSummary.ts \
+            --languages "$LANGUAGES" \
+            --runs "$RUNS" \
+            --graded-runs "$GRADED_RUNS" \
+            ${MODEL:+--model "$MODEL"}
+      - name: Upload report and summaries
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-summary
+          path: apps/web/scripts/output/benchmark-summary-*
+          if-no-files-found: ignore

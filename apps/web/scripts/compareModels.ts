@@ -23,26 +23,24 @@
  * for `zh-Hans`. `--help` lists the choices.
  */
 import { VideoPlatformType, prisma } from '@readtube/database';
-import { generateObject } from 'ai';
 import { execFile } from 'child_process';
 import { Option, program } from 'commander';
 import { mkdirSync, writeFileSync } from 'fs';
 import path from 'path';
 
 import { TRANSCRIPT_GENERATION_TIMEOUT_MS } from '@/constants';
+import { generateSummary } from '@/lib/ai/generateSummary';
 import {
   type ModelRun,
   buildStatsRows,
   renderComparisonHtml,
   sectionContent,
 } from '@/lib/ai/modelComparison';
-import { normalizeLlmJsonEscapes } from '@/lib/ai/normalizeJsonEscapes';
 import { detectLanguage } from '@/lib/language/detect';
 import { TARGET_LANGUAGES } from '@/lib/language/names';
 import type { TranscriptSegment } from '@/lib/platforms/types';
 import { buildSummaryPrompt } from '@/lib/workflows/summary/buildPrompt';
 import { SUMMARY_FIELDS } from '@/lib/workflows/summary/promptSections';
-import { type SummaryObject, buildSummarySchema } from '@/lib/workflows/summary/schema';
 
 const OUTPUT_DIR = path.join(__dirname, 'output');
 /** `--lang` value for the transcript's own language (no translation). */
@@ -50,47 +48,15 @@ const ORIGINAL_LANGUAGE = 'original';
 /** Shorthand `--lang` values mapped to their `TARGET_LANGUAGES` code. */
 const LANGUAGE_ALIASES: Record<string, string> = { cn: 'zh-Hans' };
 
-/** The gateway reports per-request cost in provider metadata; it may
- *  arrive as a number or a numeric string. */
-function extractGatewayCost(providerMetadata: unknown): number | null {
-  const cost = (providerMetadata as { gateway?: { cost?: unknown } } | undefined)?.gateway?.cost;
-  const parsed = typeof cost === 'string' ? Number(cost) : cost;
-  return typeof parsed === 'number' && Number.isFinite(parsed) ? parsed : null;
-}
-
-/** Mirrors the production summary step, which un-escapes literal
- *  `\n` sequences some models emit in JSON-mode output. */
-function normalizeSummary(summary: SummaryObject): SummaryObject {
-  const normalizeField = (field: SummaryObject['full']) =>
-    field == null ? field : { ...field, content: normalizeLlmJsonEscapes(field.content) };
-  return {
-    headline: summary.headline == null ? undefined : normalizeLlmJsonEscapes(summary.headline),
-    full: normalizeField(summary.full),
-    short: normalizeField(summary.short),
-  };
-}
-
 async function runModel(model: string, prompt: string): Promise<ModelRun> {
   const startedAt = Date.now();
   try {
-    const result = await generateObject({
+    const { summary, stats } = await generateSummary(
       model,
-      schema: buildSummarySchema(SUMMARY_FIELDS),
       prompt,
-      abortSignal: AbortSignal.timeout(TRANSCRIPT_GENERATION_TIMEOUT_MS),
-    });
-    return {
-      model,
-      ok: true,
-      summary: normalizeSummary(result.object as SummaryObject),
-      stats: {
-        latencyMs: Date.now() - startedAt,
-        inputTokens: result.usage.inputTokens ?? null,
-        outputTokens: result.usage.outputTokens ?? null,
-        reasoningTokens: result.usage.outputTokenDetails.reasoningTokens ?? null,
-        costUsd: extractGatewayCost(result.providerMetadata),
-      },
-    };
+      TRANSCRIPT_GENERATION_TIMEOUT_MS
+    );
+    return { model, ok: true, summary, stats };
   } catch (err) {
     return {
       model,

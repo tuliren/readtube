@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "benchmark:summary": "yarn workspace @readtube/web benchmark:summary",
     "build": "turbo build",
     "dev": "turbo dev",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,sql}\" --log-level=warn",
