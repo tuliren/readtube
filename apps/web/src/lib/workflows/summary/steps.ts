@@ -67,6 +67,10 @@ export interface GeneratedSummary {
   usage: unknown;
 }
 
+function isSummaryField(key: string): key is SummaryField {
+  return (SUMMARY_FIELDS as readonly string[]).includes(key);
+}
+
 // See articleWorkflow's steps.ts for the rationale.
 const FLUSH_CHARS = 60;
 const FLUSH_INTERVAL_MS = 80;
@@ -178,17 +182,22 @@ export async function generateSummaryStep(input: SummaryWorkflowInput): Promise<
       if (partial == null) {
         continue;
       }
-      const { headline, short, full } = readSummaryOutput(partial);
-      if (headline != null) {
-        await handleText('headline', headline);
-      }
-      if (full != null) {
-        await handleText('full', full.content);
-        await handleHasLatex('full', full.hasLatex);
-      }
-      if (short != null) {
-        await handleText('short', short.content);
-        await handleHasLatex('short', short.hasLatex);
+      const output = readSummaryOutput(partial);
+      // Keys appear in the order the model writes them, so every field
+      // but the last one is complete. Its buffered tail is flushed here
+      // because no later partial makes the field grow again.
+      const started = Object.keys(partial).filter(isSummaryField);
+      const current = started.at(-1);
+      for (const field of started) {
+        if (field === 'headline') {
+          await handleText(field, output.headline ?? '');
+        } else {
+          await handleText(field, output[field]?.content ?? '');
+          await handleHasLatex(field, output[field]?.hasLatex);
+        }
+        if (field !== current) {
+          await flushField(field);
+        }
       }
     }
 

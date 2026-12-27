@@ -2,6 +2,7 @@ import { generateText, streamText } from 'ai';
 
 import type { SummaryOutput } from '@/lib/workflows/summary/schema';
 import {
+  type SummaryField,
   type SummaryStreamEvent,
   type SummaryWorkflowInput,
   generateSummaryStep,
@@ -71,11 +72,37 @@ function mockRetry(result: SummaryOutput) {
   } as unknown as Awaited<ReturnType<typeof generateText>>);
 }
 
+const COMPLETE_HEADLINE = 'A headline that arrives in several pieces';
+
+/** Partials as the model writes them: each field grows to its end
+ *  before the next one starts, in the given order. */
+function mockStreamInOrder(order: readonly SummaryField[]) {
+  const { full, short } = output(4);
+  const growth: Record<SummaryField, SummaryOutput[]> = {
+    headline: [{ headline: 'A' }, { headline: COMPLETE_HEADLINE }],
+    short: [{ short: {} }, { short: { content: 'A sh' } }, { short }],
+    full: [{ full: {} }, { full: { ...full, points: full?.points?.slice(0, 2) } }, { full }],
+  };
+  jest.mocked(streamText).mockReturnValue({
+    partialOutputStream: (async function* () {
+      let finished: SummaryOutput = {};
+      for (const field of order) {
+        for (const partial of growth[field]) {
+          yield { ...finished, ...partial };
+        }
+        finished = { ...finished, ...growth[field].at(-1) };
+      }
+    })(),
+    output: Promise.resolve(output(4)),
+    usage: Promise.resolve({ inputTokens: 100, outputTokens: 10, totalTokens: 110 }),
+  } as unknown as ReturnType<typeof streamText>);
+}
+
 /** What a client that follows the stream ends up showing. */
-function shownFull(): string {
+function shown(target: SummaryField): string {
   let text = '';
   for (const event of written) {
-    if ('field' in event && event.field === 'full') {
+    if ('field' in event && event.field === target) {
       if ('delta' in event) {
         text += event.delta;
       } else if ('content' in event) {
@@ -98,8 +125,26 @@ describe('generateSummaryStep', () => {
     const { results } = await generateSummaryStep(INPUT);
     const full = results.find((r) => r.field === 'full')?.content;
     expect(full?.split('\n\n')).toHaveLength(4);
-    expect(shownFull()).toBe(full);
+    expect(shown('full')).toBe(full);
     expect(generateText).not.toHaveBeenCalled();
+  });
+
+  it.each<{ order: SummaryField[] }>([
+    { order: ['headline', 'full', 'short'] },
+    { order: ['headline', 'short', 'full'] },
+    { order: ['short', 'headline', 'full'] },
+  ])('writes each field to its end before the next one: $order', async ({ order }) => {
+    mockStreamInOrder(order);
+    const { results } = await generateSummaryStep({ ...INPUT, fieldsToGenerate: order });
+    const fieldEvents = written.filter((event) => 'field' in event);
+    const runs = fieldEvents
+      .map((event) => event.field)
+      .filter((field, i, all) => field !== all[i - 1]);
+    expect(runs).toEqual(order);
+    expect(shown('headline')).toBe(COMPLETE_HEADLINE);
+    for (const { field, content } of results) {
+      expect(shown(field)).toBe(content);
+    }
   });
 
   it('replaces a thin full summary and counts both calls', async () => {
@@ -110,7 +155,7 @@ describe('generateSummaryStep', () => {
     expect(byField.full.split('\n\n')).toHaveLength(4);
     expect(byField.headline).toBe('Headline');
     expect(byField.short).toBe(SHORT);
-    expect(shownFull()).toBe(byField.full);
+    expect(shown('full')).toBe(byField.full);
     expect(usage).toEqual({ inputTokens: 200, outputTokens: 50, totalTokens: 250 });
   });
 
@@ -122,7 +167,7 @@ describe('generateSummaryStep', () => {
     setUpRetry();
     const { results } = await generateSummaryStep(INPUT);
     expect(results.find((r) => r.field === 'full')?.content).toBe('Point 1. With its support.');
-    expect(shownFull()).toBe('Point 1. With its support.');
+    expect(shown('full')).toBe('Point 1. With its support.');
     expect(generateText).toHaveBeenCalledTimes(1);
   });
 
