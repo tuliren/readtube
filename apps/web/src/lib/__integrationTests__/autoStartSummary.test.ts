@@ -143,7 +143,7 @@ describe('startAutoSummary', () => {
     ];
     expect(workflowInput.transcriptId).toBe(transcriptId);
     expect(workflowInput.language).toBeNull();
-    expect(workflowInput.fieldsToGenerate).toEqual(['headline', 'full', 'short']);
+    expect(workflowInput.fieldsToGenerate).toEqual(['headline', 'short', 'full']);
     expect(workflowInput.prompt).toContain('Auto summary test video');
     expect(workflowInput.prompt).toContain('The quick brown fox');
     expect(workflowInput.userRequestId).not.toBeNull();

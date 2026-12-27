@@ -31,7 +31,7 @@ jest.mock('ai', () => ({
 
 const SHORT = 'A short summary of the video.';
 const INPUT: SummaryWorkflowInput = {
-  fieldsToGenerate: ['headline', 'full', 'short'],
+  fieldsToGenerate: ['headline', 'short', 'full'],
   prompt: 'prompt',
   transcriptId: 'transcript',
   language: null,
@@ -40,6 +40,7 @@ const INPUT: SummaryWorkflowInput = {
 function output(pointCount: number): SummaryOutput {
   return {
     headline: 'Headline',
+    short: { content: SHORT, hasLatex: false },
     full: {
       layout: 'paragraphs',
       opening: '',
@@ -49,7 +50,6 @@ function output(pointCount: number): SummaryOutput {
       })),
       hasLatex: false,
     },
-    short: { content: SHORT, hasLatex: false },
   };
 }
 
@@ -57,7 +57,7 @@ function mockStream(final: SummaryOutput) {
   jest.mocked(streamText).mockReturnValue({
     partialOutputStream: (async function* () {
       yield { headline: 'Head' };
-      yield { headline: final.headline, full: { ...final.full, hasLatex: undefined } };
+      yield { ...final, full: { ...final.full, hasLatex: undefined } };
       yield final;
     })(),
     output: Promise.resolve(final),

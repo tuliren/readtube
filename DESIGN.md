@@ -110,6 +110,7 @@ The model returns the full summary as data, a `layout`, an `opening` sentence, a
 - **Length.** The number of points follows the video, and each gets one or two sentences of support. Without that limit the model padded points by restating them or explaining their significance.
 - **Layout.** The model picks `numbered` when the points would still make sense shuffled (lessons, tips, news items), otherwise `paragraphs`. `layout` comes first in the schema because rendering a point needs it.
 - **Streaming.** The rendered text of a partial output is always a prefix of the later text, so the stream can stay a series of deltas. A point appears once its support starts.
+- **Order.** The model writes the headline, the short summary, then the full one, which is the order the reader shows, so a summary fills in from top to bottom. Each field is sent to its end before the next one starts. The full summary must not become an expansion of the short one, so the prompt has the model write it from the transcript.
 - **Retry.** If the full summary is still under twice the length of the short one, the generation step runs the prompt once more and keeps the longer full summary. The stream then sends `{ field, content }`, which replaces the text shown so far. The benchmark skips the retry, so it measures how often the prompt itself fails.
 
 ## Generation progress box
