@@ -24,7 +24,8 @@ export const MAKER_LINKEDIN_URL = 'https://www.linkedin.com/in/tuliren';
 // openai/gpt-5.4: $2.5 / $15 - too expensive
 // anthropic/claude-haiku-4.5: $1 / $5 - slow
 // openai/gpt-6-luna: $0.10 / $0.50 - terser summaries, drops specifics
-// Evaluate a candidate before switching: scripts/compareModels.ts
+// Evaluate a candidate before switching: `yarn benchmark:summary --model <slug>`
+// for scores, scripts/compareModels.ts for a side-by-side read of one video.
 export const DEFAULT_AI_MODEL = 'openai/gpt-5.6-luna';
 
 /**

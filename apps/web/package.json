@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "backfill:language": "scripts/runScriptWithEnv.sh development scripts/backfillLanguage.ts",
+    "benchmark:summary": "scripts/runScriptWithEnv.sh development scripts/benchmarkSummary.ts",
+    "benchmark:summary:grade": "tsx -r tsconfig-paths/register scripts/gradeBenchmark.ts",
     "build": "next build",
     "build-storybook": "storybook build",
     "dev": "next dev",

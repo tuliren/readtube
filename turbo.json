@@ -15,6 +15,7 @@
     "GEMINI_API_KEY",
     "JUSTONEAPI_TOKEN"
   ],
+  "globalPassThroughEnv": ["GITHUB_STEP_SUMMARY"],
   "tasks": {
     "typecheck": {
       "dependsOn": ["^typecheck", "^db:generate"]

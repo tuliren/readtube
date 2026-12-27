@@ -8,12 +8,14 @@ import { CURRENT_FRONTMATTER_VERSION, serializeMarkdownDocument } from '@/lib/ma
 import { completeUserRequest } from '@/lib/usage/userRequest';
 import { emitTerminalEvent } from '@/lib/workflows/emitTerminalEvent';
 import { revertSummaryRow } from '@/lib/workflows/runRegistry';
-import { SUMMARY_FIELDS, type SummaryField } from '@/lib/workflows/summary/promptSections';
+import {
+  SUMMARY_FIELDS,
+  SUMMARY_PROMPT_VERSION,
+  type SummaryField,
+} from '@/lib/workflows/summary/promptSections';
 import { buildSummarySchema } from '@/lib/workflows/summary/schema';
 
-export { SUMMARY_FIELDS, type SummaryField };
-
-export const SUMMARY_PROMPT_VERSION = 'v11';
+export { SUMMARY_FIELDS, SUMMARY_PROMPT_VERSION, type SummaryField };
 
 export const FIELDS_WITH_FRONTMATTER: ReadonlySet<SummaryField> = new Set<SummaryField>([
   'short',
