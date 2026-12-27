@@ -170,7 +170,7 @@ export const AllBulletSummaryAsParagraphs: Story = {
   args: {
     hasLatex: false,
     bulletsToParagraphs: true,
-    // Real failure mode from the full-summary prompt: the model wraps
+    // Real failure mode before prompt v12: the model wraps
     // every paragraph in a bullet despite the "never write the entire
     // summary as bullets" rule. With bulletsToParagraphs the markers
     // are dropped and each bullet renders as its own paragraph.
@@ -198,8 +198,8 @@ export const IntentionalListKeepsBullets: Story = {
   args: {
     hasLatex: false,
     bulletsToParagraphs: true,
-    // A list preceded by prose is intentional (the prompt allows it
-    // for list-of-N videos) — the flag must leave it untouched.
+    // A list preceded by prose is intentional (prompts before v12
+    // allowed it for list-of-N videos) — the flag must leave it untouched.
     children: [
       'The video ranks three camera rigs:',
       '',
@@ -211,6 +211,26 @@ export const IntentionalListKeepsBullets: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('ul')).not.toBeNull();
     await expect(canvasElement.querySelectorAll('li').length).toBe(3);
+  },
+};
+
+export const NumberedKeyPoints: Story = {
+  args: {
+    hasLatex: false,
+    bulletsToParagraphs: true,
+    // What `renderFullSummary` produces for the numbered layout.
+    children: [
+      '这段视频总结了开店的三条经验：',
+      '1. **从小处开始**。第一家店只有两张桌子，六个月后才扩大。',
+      '2. **每天记账**。一本笔记帮店主发现了丢失的库存。',
+      '3. **Ask regulars first.** New drinks were tested on ten customers.',
+    ].join('\n\n'),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelectorAll('ol').length).toBe(1);
+    await expect(canvasElement.querySelectorAll('ol > li').length).toBe(3);
+    await expect(canvasElement.querySelectorAll('li strong').length).toBe(3);
+    await expect(canvasElement.textContent).not.toContain('**');
   },
 };
 

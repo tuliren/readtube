@@ -19,8 +19,8 @@ interface Props {
   hasLatex?: boolean;
   /** When true, a document that consists entirely of unordered lists
    *  is rendered as plain paragraphs — one per bullet — instead of a
-   *  bulleted list. Fallback for summaries where the model ignores the
-   *  "never write the entire summary as bullets" prompt rule. Mixed
+   *  bulleted list. Fallback for summaries the model wrote entirely as
+   *  bullets, mostly full summaries from before prompt v12. Mixed
    *  documents (prose + list) are left untouched, so legitimate lists
    *  keep their bullets. Off by default; only summaries opt in — the
    *  Article tab renders lists as authored. */

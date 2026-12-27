@@ -7,6 +7,7 @@ import {
   MAX_SECTIONS,
   SECTION_TARGET_WORDS,
 } from '@/constants';
+import { aggregateUsage } from '@/lib/ai/aggregateUsage';
 import { normalizeLlmJsonEscapes } from '@/lib/ai/normalizeJsonEscapes';
 import { countWords } from '@/lib/format/wordCount';
 
@@ -227,7 +228,7 @@ export const mapReduceStrategy: ArticleGenerationStrategy = {
     return {
       content,
       hasLatex: aggregateHasLatex,
-      usage: aggregateUsage(sectionResults, outline.usage),
+      usage: aggregateUsage([...sectionResults.map((s) => s.usage), outline.usage]),
     };
   },
 };
@@ -289,34 +290,6 @@ function firstWords(text: string, n: number): string {
     return text.trim();
   }
   return tokens.slice(0, n).join(' ') + '…';
-}
-
-function aggregateUsage(sections: SectionResult[], reduceUsage: unknown): unknown {
-  const totals = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
-  let any = false;
-  const consider = (u: unknown) => {
-    if (u == null || typeof u !== 'object') {
-      return;
-    }
-    const o = u as Record<string, unknown>;
-    if (typeof o.inputTokens === 'number') {
-      totals.inputTokens += o.inputTokens;
-      any = true;
-    }
-    if (typeof o.outputTokens === 'number') {
-      totals.outputTokens += o.outputTokens;
-      any = true;
-    }
-    if (typeof o.totalTokens === 'number') {
-      totals.totalTokens += o.totalTokens;
-      any = true;
-    }
-  };
-  for (const s of sections) {
-    consider(s.usage);
-  }
-  consider(reduceUsage);
-  return any ? totals : null;
 }
 
 /**

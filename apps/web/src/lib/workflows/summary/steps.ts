@@ -1,19 +1,25 @@
 import { GenerationStatus, Prisma, UserRequestOutcome, prisma } from '@readtube/database';
-import { Output, streamText } from 'ai';
+import { Output, generateText, streamText } from 'ai';
 import { FatalError, getWorkflowMetadata, getWritable } from 'workflow';
 
 import { DEFAULT_AI_MODEL } from '@/constants';
-import { normalizeLlmJsonEscapes } from '@/lib/ai/normalizeJsonEscapes';
+import { aggregateUsage } from '@/lib/ai/aggregateUsage';
 import { CURRENT_FRONTMATTER_VERSION, serializeMarkdownDocument } from '@/lib/markdownFrontmatter';
 import { completeUserRequest } from '@/lib/usage/userRequest';
 import { emitTerminalEvent } from '@/lib/workflows/emitTerminalEvent';
 import { revertSummaryRow } from '@/lib/workflows/runRegistry';
+import { isThinSummary } from '@/lib/workflows/summary/fullSummary';
 import {
   SUMMARY_FIELDS,
   SUMMARY_PROMPT_VERSION,
   type SummaryField,
 } from '@/lib/workflows/summary/promptSections';
-import { buildSummarySchema } from '@/lib/workflows/summary/schema';
+import {
+  type SummaryOutput,
+  buildSummarySchema,
+  readSummaryOutput,
+  toSummaryObject,
+} from '@/lib/workflows/summary/schema';
 
 export { SUMMARY_FIELDS, SUMMARY_PROMPT_VERSION, type SummaryField };
 
@@ -22,19 +28,15 @@ export const FIELDS_WITH_FRONTMATTER: ReadonlySet<SummaryField> = new Set<Summar
   'full',
 ]);
 
-type StructuredFieldPartial = { content?: string; hasLatex?: boolean };
-type SummaryPartial = {
-  headline?: string;
-  short?: StructuredFieldPartial;
-  full?: StructuredFieldPartial;
-};
-
 export type SummaryStreamEvent =
   // Emitted once when the generation step begins, before the first
   // model token. Lets the client tell "workflow still queued" apart
   // from "model is reading the transcript" in its progress box.
   | { phase: 'generating' }
   | { field: SummaryField; delta: string }
+  // Replaces everything streamed so far for the field. Sent when a
+  // thin full summary was regenerated.
+  | { field: SummaryField; content: string }
   | { field: SummaryField; hasLatex: boolean }
   | { type: 'done' }
   | { error: string };
@@ -68,6 +70,31 @@ export interface GeneratedSummary {
 // See articleWorkflow's steps.ts for the rationale.
 const FLUSH_CHARS = 60;
 const FLUSH_INTERVAL_MS = 80;
+
+/**
+ * Second attempt at a full summary that came out thin, which means the
+ * model probably stopped early. The same prompt is used because early
+ * stops are random. Only the full summary is taken, so the headline
+ * and short summary the reader already sees stay put. Best-effort: on
+ * an error the thin summary is kept.
+ */
+async function regenerateFull(
+  prompt: string,
+  schema: ReturnType<typeof buildSummarySchema>
+): Promise<{ full: { content: string; hasLatex: boolean }; usage: unknown } | null> {
+  try {
+    const result = await generateText({
+      model: DEFAULT_AI_MODEL,
+      output: Output.object({ schema }),
+      prompt,
+    });
+    const { full } = toSummaryObject(result.output as SummaryOutput);
+    return full == null ? null : { full, usage: result.usage };
+  } catch (err) {
+    console.warn('[summaryWorkflow] Retry of a thin full summary failed', err);
+    return null;
+  }
+}
 
 export async function generateSummaryStep(input: SummaryWorkflowInput): Promise<GeneratedSummary> {
   'use step';
@@ -124,55 +151,44 @@ export async function generateSummaryStep(input: SummaryWorkflowInput): Promise<
     }
   };
 
-  const wantsHeadline = fields.includes('headline');
   const wantsShort = fields.includes('short');
   const wantsFull = fields.includes('full');
 
-  const handleStructuredField = async (
-    field: 'short' | 'full',
-    sub: StructuredFieldPartial | undefined
-  ) => {
-    if (sub == null) {
+  const handleText = async (field: SummaryField, text: string) => {
+    if (text.length > accumulated[field].length) {
+      pending[field] += text.slice(accumulated[field].length);
+      accumulated[field] = text;
+      await maybeFlushField(field);
+    }
+  };
+  const handleHasLatex = async (field: 'short' | 'full', hasLatex: boolean | undefined) => {
+    if (emittedHasLatex[field] || typeof hasLatex !== 'boolean') {
       return;
     }
-    if (typeof sub.content === 'string') {
-      const normalized = normalizeLlmJsonEscapes(sub.content);
-      if (normalized.length > accumulated[field].length) {
-        const delta = normalized.slice(accumulated[field].length);
-        accumulated[field] = normalized;
-        pending[field] += delta;
-        await maybeFlushField(field);
-      }
-    }
-    if (!emittedHasLatex[field] && typeof sub.hasLatex === 'boolean') {
-      // Drain pending content for this field before the flag so order
-      // is preserved on the wire.
-      await flushField(field);
-      emittedHasLatex[field] = true;
-      hasLatexByField[field] = sub.hasLatex;
-      await writer.write({ field, hasLatex: sub.hasLatex });
-    }
+    // Drain pending content for this field before the flag so order
+    // is preserved on the wire.
+    await flushField(field);
+    emittedHasLatex[field] = true;
+    hasLatexByField[field] = hasLatex;
+    await writer.write({ field, hasLatex });
   };
 
   try {
-    for await (const partial of result.partialOutputStream as AsyncIterable<SummaryPartial>) {
+    for await (const partial of result.partialOutputStream as AsyncIterable<SummaryOutput>) {
       if (partial == null) {
         continue;
       }
-      if (wantsHeadline && typeof partial.headline === 'string') {
-        const next = normalizeLlmJsonEscapes(partial.headline);
-        if (next.length > accumulated.headline.length) {
-          const delta = next.slice(accumulated.headline.length);
-          accumulated.headline = next;
-          pending.headline += delta;
-          await maybeFlushField('headline');
-        }
+      const { headline, short, full } = readSummaryOutput(partial);
+      if (headline != null) {
+        await handleText('headline', headline);
       }
-      if (wantsShort) {
-        await handleStructuredField('short', partial.short);
+      if (full != null) {
+        await handleText('full', full.content);
+        await handleHasLatex('full', full.hasLatex);
       }
-      if (wantsFull) {
-        await handleStructuredField('full', partial.full);
+      if (short != null) {
+        await handleText('short', short.content);
+        await handleHasLatex('short', short.hasLatex);
       }
     }
 
@@ -187,18 +203,9 @@ export async function generateSummaryStep(input: SummaryWorkflowInput): Promise<
       (wantsShort && !emittedHasLatex.short) || (wantsFull && !emittedHasLatex.full);
     if (needsFallback) {
       try {
-        const settled = (await result.output) as SummaryPartial;
-        for (const field of ['short', 'full'] as const) {
-          if (!fields.includes(field) || emittedHasLatex[field]) {
-            continue;
-          }
-          const sub = settled[field];
-          if (sub != null && typeof sub.hasLatex === 'boolean') {
-            emittedHasLatex[field] = true;
-            hasLatexByField[field] = sub.hasLatex;
-            await writer.write({ field, hasLatex: sub.hasLatex });
-          }
-        }
+        const settled = readSummaryOutput((await result.output) as SummaryOutput);
+        await handleHasLatex('short', settled.short?.hasLatex);
+        await handleHasLatex('full', settled.full?.hasLatex);
       } catch {
         // Body already streamed; classification is best-effort.
       }
@@ -214,6 +221,19 @@ export async function generateSummaryStep(input: SummaryWorkflowInput): Promise<
       usage = await result.usage;
     } catch {
       // usage telemetry is best-effort
+    }
+
+    if (wantsShort && wantsFull && isThinSummary(accumulated)) {
+      const retry = await regenerateFull(input.prompt, schema);
+      if (retry != null) {
+        usage = aggregateUsage([usage, retry.usage]);
+        if (retry.full.content.length > accumulated.full.length) {
+          accumulated.full = retry.full.content;
+          hasLatexByField.full = retry.full.hasLatex;
+          await writer.write({ field: 'full', content: retry.full.content });
+          await writer.write({ field: 'full', hasLatex: retry.full.hasLatex });
+        }
+      }
     }
 
     return {

@@ -34,6 +34,17 @@ describe('createSummaryStreamHandler', () => {
     });
   });
 
+  it('replaces the text so far when a field is regenerated', () => {
+    const { handler, fieldContent } = setup();
+    handler.onEvent({ field: 'full', delta: 'Cut short.' });
+    handler.onEvent({ field: 'full', content: 'Complete text.' });
+    expect(fieldContent).toEqual([
+      ['full', 'Cut short.'],
+      ['full', 'Complete text.'],
+    ]);
+    expect(handler.getState().accumulated.full).toBe('Complete text.');
+  });
+
   it('signals the generating phase without touching content', () => {
     const { handler, fieldContent, onGenerating } = setup();
     handler.onEvent({ phase: 'generating' });
