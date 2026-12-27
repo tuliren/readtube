@@ -17,9 +17,9 @@ import {
   type BenchmarkRun,
   type LanguageMetrics,
   aggregateByLanguage,
-  isThin,
 } from '@/lib/benchmark/summary/metrics';
 import { type BenchmarkReport, inline, renderReport } from '@/lib/benchmark/summary/report';
+import { isThinSummary } from '@/lib/workflows/summary/fullSummary';
 
 const CASES_DIR = path.join(__dirname, '../../../../../benchmark/summary/cases');
 
@@ -131,13 +131,13 @@ describe('scoreGrade', () => {
   });
 });
 
-describe('isThin', () => {
+describe('isThinSummary', () => {
   it.each([
     [199, true],
     [200, false],
     [400, false],
   ])('full of %i chars against a short of 100 is %s', (length, expected) => {
-    expect(isThin({ short: 'x'.repeat(100), full: 'x'.repeat(length) })).toBe(expected);
+    expect(isThinSummary({ short: 'x'.repeat(100), full: 'x'.repeat(length) })).toBe(expected);
   });
 });
 

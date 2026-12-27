@@ -5,13 +5,15 @@
  *
  *   { phase: 'generating' }        generation step started
  *   { field, delta }               append to a field
+ *   { field, content }             replace a field's text so far
  *   { field, hasLatex }            per-field LaTeX flag
  *   { type: 'done' } / { error }   terminal
  */
 export type SummaryField = 'headline' | 'short' | 'full';
 
 export interface SummaryStreamSetters {
-  /** Fires with the full accumulated value of a field after each delta. */
+  /** Fires with the full accumulated value of a field after each delta
+   *  or replacement. */
   onFieldContent: (field: SummaryField, content: string) => void;
   onHasLatex: (field: 'short' | 'full', hasLatex: boolean) => void;
   /** The workflow's generation step began (model is reading). */
@@ -41,6 +43,7 @@ export function createSummaryStreamHandler(setters: SummaryStreamSetters): Summa
     const e = raw as {
       field?: SummaryField;
       delta?: string;
+      content?: string;
       hasLatex?: boolean;
       error?: string;
       type?: string;
@@ -57,6 +60,9 @@ export function createSummaryStreamHandler(setters: SummaryStreamSetters): Summa
     if (e.field != null && typeof e.delta === 'string') {
       accumulated[e.field] += e.delta;
       setters.onFieldContent(e.field, accumulated[e.field]);
+    } else if (e.field != null && typeof e.content === 'string') {
+      accumulated[e.field] = e.content;
+      setters.onFieldContent(e.field, e.content);
     } else if (e.field != null && typeof e.hasLatex === 'boolean') {
       if (e.field === 'short' || e.field === 'full') {
         setters.onHasLatex(e.field, e.hasLatex);

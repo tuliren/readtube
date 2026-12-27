@@ -102,6 +102,16 @@ Rule of thumb for budgeting: **generation cost ≈ clicks × ~$0.10–0.35** dep
 
 **Quota:** generated-transcript content is ~50–100x more expensive per video than a captions fetch, so it has its own hour-based quota; see "Generation usage & quota" below.
 
+## Full summary format
+
+The model returns the full summary as data, a `layout`, an `opening` sentence, and a list of `points` that each have a `point` and its `support`, and `renderFullSummary` (`lib/workflows/summary/fullSummary.ts`) turns it into the markdown that is streamed and stored. Rows written before prompt v12 hold markdown the model wrote itself, so readers only ever deal with markdown.
+
+- **Why a list.** As one text field, the model could close the field at any paragraph break. In Chinese and Japanese it stopped after the first key point in about 1 of 20 summaries, and more instructions or an outline didn't help. As a list it hasn't happened in testing.
+- **Length.** The number of points follows the video, and each gets one or two sentences of support. Without that limit the model padded points by restating them or explaining their significance.
+- **Layout.** The model picks `numbered` when the points would still make sense shuffled (lessons, tips, news items), otherwise `paragraphs`. `layout` comes first in the schema because rendering a point needs it.
+- **Streaming.** The rendered text of a partial output is always a prefix of the later text, so the stream can stay a series of deltas. A point appears once its support starts.
+- **Retry.** If the full summary is still under twice the length of the short one, the generation step runs the prompt once more and keeps the longer full summary. The stream then sends `{ field, content }`, which replaces the text shown so far. The benchmark skips the retry, so it measures how often the prompt itself fails.
+
 ## Generation progress box
 
 Until a Summary / Article generation has readable text, the tab shows `GenerationProgressBox` (what is happening above a progress bar, plus elapsed time) instead of skeleton bars. Stages (`lib/reader/generationProgress.ts`):

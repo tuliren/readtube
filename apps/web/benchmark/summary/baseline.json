@@ -1,33 +1,33 @@
 {
-  "promptVersion": "v11",
+  "promptVersion": "v12",
   "model": "openai/gpt-5.6-luna",
   "judgeModel": "anthropic/claude-sonnet-5.6",
   "casesHash": "65f42fc07933",
-  "generatedAt": "2026-12-27T01:14:25.129Z",
+  "generatedAt": "2026-12-27T22:37:17.800Z",
   "metrics": {
     "zh-Hans": {
       "runs": 360,
-      "thinRuns": 16,
-      "thinRate": 0.044444444444444446,
-      "gradedRuns": 70,
-      "coreCoverage": 0.9304351204351201,
-      "allCoverage": 0.848790110449774,
-      "majorErrorsPerSummary": 0.05714285714285714,
-      "medianFullChars": 733.5,
-      "medianLatencyMs": 9293.5,
-      "meanCostUsd": 0.0013385311111111101
+      "thinRuns": 0,
+      "thinRate": 0,
+      "gradedRuns": 72,
+      "coreCoverage": 0.9520057681516013,
+      "allCoverage": 0.8958893026907732,
+      "majorErrorsPerSummary": 0.027777777777777776,
+      "medianFullChars": 1195.5,
+      "medianLatencyMs": 14509.5,
+      "meanCostUsd": 0.001767196666666667
     },
     "en": {
       "runs": 360,
       "thinRuns": 0,
       "thinRate": 0,
       "gradedRuns": 72,
-      "coreCoverage": 0.8951286367953034,
-      "allCoverage": 0.8208017064634711,
-      "majorErrorsPerSummary": 0.013888888888888888,
-      "medianFullChars": 2246,
-      "medianLatencyMs": 6670.5,
-      "meanCostUsd": 0.0009831966666666672
+      "coreCoverage": 0.9461672008547004,
+      "allCoverage": 0.8880341948356651,
+      "majorErrorsPerSummary": 0.06944444444444445,
+      "medianFullChars": 3392.5,
+      "medianLatencyMs": 10086.5,
+      "meanCostUsd": 0.0013491300000000003
     }
   }
 }

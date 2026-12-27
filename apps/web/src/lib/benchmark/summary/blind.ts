@@ -7,7 +7,8 @@
  */
 import type { BenchmarkCase } from '@/lib/benchmark/summary/cases';
 import { GRADING_TASK, type Grade, gradeSchema, scoreGrade } from '@/lib/benchmark/summary/grade';
-import { type BenchmarkMetrics, type BenchmarkRun, isThin } from '@/lib/benchmark/summary/metrics';
+import { type BenchmarkMetrics, type BenchmarkRun } from '@/lib/benchmark/summary/metrics';
+import { isThinSummary } from '@/lib/workflows/summary/fullSummary';
 
 /** Summaries graded per case, language, and side. */
 export const SAMPLES_PER_CELL = 2;
@@ -37,7 +38,7 @@ export function pickSamples(runs: readonly BenchmarkRun[]): SummarySample[] {
     .flatMap((r) => {
       const cell = `${r.caseId} ${r.language}`;
       const count = taken.get(cell) ?? 0;
-      if (isThin(r) || count === SAMPLES_PER_CELL) {
+      if (isThinSummary(r) || count === SAMPLES_PER_CELL) {
         return [];
       }
       taken.set(cell, count + 1);

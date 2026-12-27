@@ -1,11 +1,5 @@
 import type { Grade } from '@/lib/benchmark/summary/grade';
-
-/**
- * A full summary shorter than this multiple of the short one is
- * "thin": the model stopped after its first key point. Measured ratios
- * are bimodal (below 1.8 or above 2.7), so 2 separates them cleanly.
- */
-export const THIN_RATIO = 2;
+import { isThinSummary } from '@/lib/workflows/summary/fullSummary';
 
 export interface BenchmarkRun {
   caseId: string;
@@ -35,10 +29,6 @@ export interface LanguageMetrics {
 
 export type BenchmarkMetrics = Record<string, LanguageMetrics>;
 
-export function isThin(run: Pick<BenchmarkRun, 'short' | 'full'>): boolean {
-  return run.full.length < THIN_RATIO * run.short.length;
-}
-
 export function mean(values: readonly number[]): number | null {
   return values.length === 0 ? null : values.reduce((a, b) => a + b, 0) / values.length;
 }
@@ -50,7 +40,7 @@ function median(values: readonly number[]): number {
 }
 
 function summarizeRuns(runs: readonly BenchmarkRun[]): LanguageMetrics {
-  const thinRuns = runs.filter(isThin).length;
+  const thinRuns = runs.filter(isThinSummary).length;
   const grades = runs.flatMap((r) => (r.grade == null ? [] : [r.grade]));
   return {
     runs: runs.length,

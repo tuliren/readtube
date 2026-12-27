@@ -9,9 +9,9 @@ import {
   type BenchmarkMetrics,
   type BenchmarkRun,
   type LanguageMetrics,
-  isThin,
   mean,
 } from '@/lib/benchmark/summary/metrics';
+import { isThinSummary } from '@/lib/workflows/summary/fullSummary';
 
 export interface BenchmarkReport {
   promptVersion: string;
@@ -123,7 +123,10 @@ function renderCases(report: BenchmarkReport): string {
     ...languages.flatMap((language) => {
       const runs = report.runs.filter((r) => r.caseId === testCase.id && r.language === language);
       const coverage = mean(runs.flatMap((r) => (r.grade == null ? [] : [r.grade.coreCoverage])));
-      return [`${runs.filter(isThin).length} of ${runs.length}`, formatNullable(coverage, percent)];
+      return [
+        `${runs.filter(isThinSummary).length} of ${runs.length}`,
+        formatNullable(coverage, percent),
+      ];
     }),
   ]);
   const header = ['Case', 'Kind', ...languages.flatMap((l) => [`${l} thin`, `${l} core points`])];

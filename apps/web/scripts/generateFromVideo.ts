@@ -49,7 +49,11 @@ import {
 import { buildSinglePassPrompt } from '@/lib/workflows/article/strategies/prompts';
 import { buildSummaryPrompt } from '@/lib/workflows/summary/buildPrompt';
 import { SUMMARY_FIELDS } from '@/lib/workflows/summary/promptSections';
-import { type SummaryObject, buildSummarySchema } from '@/lib/workflows/summary/schema';
+import {
+  type SummaryOutput,
+  buildSummarySchema,
+  toSummaryObject,
+} from '@/lib/workflows/summary/schema';
 import { buildTranscriptGenerationPrompt } from '@/lib/workflows/transcript-generation/prompt';
 
 if (process.env.SCRIPT_ENV !== 'development') {
@@ -158,7 +162,7 @@ async function main(): Promise<void> {
     maxOutputTokens: 16_384,
     abortSignal: AbortSignal.timeout(TRANSCRIPT_GENERATION_TIMEOUT_MS),
   });
-  const summaryObject = summary.object as SummaryObject;
+  const summaryObject = toSummaryObject(summary.object as SummaryOutput);
   console.log(`\nTITLE (headline):\n${summaryObject.headline}`);
   console.log(`\nSHORT SUMMARY:\n${summaryObject.short?.content}`);
   console.log(`\nFULL SUMMARY:\n${summaryObject.full?.content}`);

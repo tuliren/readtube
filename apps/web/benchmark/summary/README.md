@@ -8,10 +8,10 @@ It exists because some failures are random. A prompt can produce a good summary 
 
 There are two ways to run it. They generate summaries the same way and differ in who grades them.
 
-| | Judge | Compared with |
-| --- | --- | --- |
-| `/benchmark-summary` in Claude Code | Claude in your session, Opus 5.6 or later | The baseline's summaries, graded again in the same session |
-| `yarn benchmark:summary` or the GitHub Action | `JUDGE_MODEL` through the AI Gateway | The scores in `baseline.json` |
+|                                               | Judge                                     | Compared with                                              |
+| --------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------- |
+| `/benchmark-summary` in Claude Code           | Claude in your session, Opus 5.6 or later | The baseline's summaries, graded again in the same session |
+| `yarn benchmark:summary` or the GitHub Action | `JUDGE_MODEL` through the AI Gateway      | The scores in `baseline.json`                              |
 
 Prefer the skill when you change a prompt or model. The script needs no one at the keyboard, and its judge is pinned so that its scores stay comparable over time.
 
@@ -46,6 +46,8 @@ On GitHub, run the **Benchmark summaries** action on your branch. The report app
 | Thin summaries           | Full summary under twice the length of the short one, which means the model stopped early             | 5 percentage points                     |
 | Core points covered      | Share of the answer key's core points the full summary conveys, graded by a model from another vendor | 5 percentage points                     |
 | Major errors per summary | Claims that would leave a reader with a wrong belief about the video, found by the same grader        | 0.25                                    |
+
+The app retries a thin summary once, and the benchmark doesn't, so the thin rate shows how often the prompt itself fails.
 
 Thin summaries are not graded, so coverage and errors describe the summaries that came out complete. Otherwise one random early stop would swing the average.
 

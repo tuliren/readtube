@@ -31,7 +31,7 @@ import {
   loadCases,
 } from '@/lib/benchmark/summary/files';
 import { JUDGE_MODEL, gradeSummary } from '@/lib/benchmark/summary/grade';
-import { type BenchmarkRun, aggregateByLanguage, isThin } from '@/lib/benchmark/summary/metrics';
+import { type BenchmarkRun, aggregateByLanguage } from '@/lib/benchmark/summary/metrics';
 import {
   type BenchmarkReport,
   renderReport,
@@ -39,6 +39,7 @@ import {
 } from '@/lib/benchmark/summary/report';
 import { TARGET_LANGUAGES } from '@/lib/language/names';
 import { buildSummaryPrompt } from '@/lib/workflows/summary/buildPrompt';
+import { isThinSummary } from '@/lib/workflows/summary/fullSummary';
 import { SUMMARY_FIELDS, SUMMARY_PROMPT_VERSION } from '@/lib/workflows/summary/promptSections';
 
 const OUTPUT_DIR = path.join(__dirname, 'output');
@@ -163,7 +164,7 @@ async function runBenchmark(
     // Thin summaries have their own metric. Grading them too would let a
     // random early stop swing the coverage average.
     const graded =
-      run < opts.gradedRuns && !isThin({ short, full })
+      run < opts.gradedRuns && !isThinSummary({ short, full })
         ? await attempt(`Grade ${label}`, () => gradeSummary(testCase, full, CALL_TIMEOUT_MS))
         : null;
     outcome.totalCostUsd += (stats.costUsd ?? 0) + (graded?.costUsd ?? 0);
