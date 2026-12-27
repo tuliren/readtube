@@ -29,7 +29,9 @@ export const SECTION_BODIES: Record<SummaryField, string> = {
 - Plain prose. No headings, no lists, no preamble.`,
   full: `FULL SUMMARY — the key points the video makes, each with its support. A reader who finishes it knows what the video says without watching it.
 - One entry per key point, NOT per section of the transcript. As many as the video actually has: fold minor points into the key point they support, but never leave out something the video spends real time on.
-- For each: state the point in a sentence, then keep the most valuable material the video attaches to that point, whatever form it takes — reasoning, examples, data, stories, demonstrations, caveats, consequences, advice. Pick the strongest one or two pieces per point; do not list everything.
+- For each: state the point in a sentence, then support it in one or two sentences with the most valuable material the video attaches to it, whatever form it takes — reasoning, an example, data, a story, a demonstration, a caveat, a consequence, advice. Choose the one piece that best makes the point clear or convincing; do not list the others.
+- Every sentence must tell the reader something new. Do not restate the point, explain what an example shows, or add a closing remark about its significance.
+- When several points make the same claim about different cases (age groups, products, examples), write one point that covers them.
 - Drop repetition, filler, sponsor reads, and off-topic tangents entirely. If the video is thin, few entries are fine — never pad.
 - Write it directly from the transcript — never as an expansion of the short summary.
 - No headings. Occasional bold or italics for emphasis are fine.`,

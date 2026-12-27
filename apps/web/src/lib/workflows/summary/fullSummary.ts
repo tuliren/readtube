@@ -30,7 +30,7 @@ export function buildFullSummarySchema(hasLatexDescription: string) {
           support: z
             .string()
             .describe(
-              'The most valuable material the video attaches to this point, as one paragraph. Continues from the point sentence without repeating it.'
+              'One or two sentences with the most valuable material the video attaches to this point. Continues from the point sentence without repeating it.'
             ),
         })
       )
