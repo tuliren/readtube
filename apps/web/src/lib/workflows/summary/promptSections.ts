@@ -1,3 +1,7 @@
+/** Recorded on every generated row. Bump on any prompt or schema change, and
+ *  rerun the summary benchmark (`benchmark/summary/README.md`). */
+export const SUMMARY_PROMPT_VERSION = 'v11';
+
 export type SummaryField = 'headline' | 'short' | 'full';
 // Order matters: it sets both the prompt section order and the JSON
 // schema property order, and the model generates fields in schema
