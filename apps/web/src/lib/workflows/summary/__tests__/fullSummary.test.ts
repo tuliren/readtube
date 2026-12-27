@@ -30,12 +30,12 @@ describe('renderFullSummary', () => {
       expected: '1. **从小处开始**。第一家店只有两张桌子。',
     },
     {
-      name: 'keeps a space before Latin text after a Chinese point',
+      name: 'adds no space between a Chinese point and Latin text',
       full: {
         layout: 'paragraphs',
         points: [{ point: '从小处开始。', support: 'Acme 只有两张桌子。' }],
       },
-      expected: '从小处开始。 Acme 只有两张桌子。',
+      expected: '从小处开始。Acme 只有两张桌子。',
     },
     {
       name: 'keeps the space between Korean sentences',

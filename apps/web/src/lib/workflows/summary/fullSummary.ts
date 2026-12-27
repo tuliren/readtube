@@ -72,7 +72,8 @@ function renderPoint(rawPoint: string, rawSupport: string, numbered: boolean): s
   if (support.length === 0) {
     return lead;
   }
-  const separator = UNSPACED_SCRIPT.test(support[0]) ? '' : ' ';
+  const separator =
+    UNSPACED_SCRIPT.test(point.slice(-1)) || UNSPACED_SCRIPT.test(support[0]) ? '' : ' ';
   return `${lead}${separator}${support}`;
 }
 
