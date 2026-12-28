@@ -14,5 +14,9 @@ export async function GET(request: NextRequest) {
 
   const run = await start(refreshChannelsWorkflow);
 
-  return NextResponse.json({ runId: run.runId, status: run.status });
+  // Return only the run id. `run.status` is not a plain field: reading it
+  // sends a request and returns a promise. An unawaited one outlives this
+  // response, and if it then rejects, the unhandled rejection kills the
+  // process along with whatever request the instance is serving by then.
+  return NextResponse.json({ runId: run.runId });
 }
