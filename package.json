@@ -58,7 +58,7 @@
     "@readtube/typescript-config": "*",
     "@trivago/prettier-plugin-sort-imports": "^6.1.2",
     "eslint": "^9.39.4",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.2.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
     "prettier": "^3.10.2",
