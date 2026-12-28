@@ -7,14 +7,13 @@ import { completeUserRequest } from '@/lib/usage/userRequest';
 import { emitTerminalEvent } from '@/lib/workflows/emitTerminalEvent';
 import { revertArticleRow } from '@/lib/workflows/runRegistry';
 
+import { ARTICLE_PROMPT_VERSION } from './promptVersion';
 import { selectStrategy } from './strategies/select';
 import type {
   ArticleStreamEvent,
   ArticleWorkflowInput,
   GeneratedArticle,
 } from './strategies/types';
-
-export const ARTICLE_PROMPT_VERSION = 'v10';
 
 // Re-export so existing imports (`@/lib/workflows/article` and
 // `@/lib/workflows/article/steps`) continue to work after the

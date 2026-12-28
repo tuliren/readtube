@@ -38,6 +38,8 @@ export interface StreamWithGuardsArgs<TSchema extends z.ZodTypeAny> {
   canRetry?: () => boolean;
   /** Log prefix for diagnostics. */
   label: string;
+  /** Default: `DEFAULT_AI_MODEL`. The article benchmark tries others. */
+  model?: string;
 }
 
 /**
@@ -57,6 +59,7 @@ export async function streamWithGuards<TSchema extends z.ZodTypeAny>({
   onPartial,
   canRetry,
   label,
+  model = DEFAULT_AI_MODEL,
 }: StreamWithGuardsArgs<TSchema>): Promise<StreamWithGuardsResult<z.infer<TSchema>>> {
   let attempt = 0;
   let lastErr: unknown = null;
@@ -81,7 +84,7 @@ export async function streamWithGuards<TSchema extends z.ZodTypeAny>({
     armWatchdog();
 
     const result = streamText({
-      model: DEFAULT_AI_MODEL,
+      model,
       output: Output.object({ schema }),
       prompt,
       abortSignal: inactivityController.signal,

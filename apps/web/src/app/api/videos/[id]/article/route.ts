@@ -18,8 +18,8 @@ import {
   articleWorkflow,
 } from '@/lib/workflows/article';
 import { startEnglishArticleFollowUp } from '@/lib/workflows/article/englishFollowUp';
+import { ARTICLE_PROMPT_VERSION } from '@/lib/workflows/article/promptVersion';
 import { claimArticleSlot } from '@/lib/workflows/article/slot';
-import { ARTICLE_PROMPT_VERSION } from '@/lib/workflows/article/steps';
 import { findActiveArticleRun } from '@/lib/workflows/runRegistry';
 import { startAndClaimRun } from '@/lib/workflows/startAndClaimRun';
 import { NDJSON_HEADERS, ndjsonResponseFromRun } from '@/lib/workflows/streamResponse';

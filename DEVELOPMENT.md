@@ -119,15 +119,19 @@ yarn test
 yarn integrationTest
 ```
 
-### Summary benchmark
+### Benchmarks
 
-Run it for any change to a generation prompt or model. It generates summaries of fictional transcripts, scores them, and compares the result with the committed baseline.
+Run the matching one for any change to a generation prompt or model.
+
+The summary benchmark generates summaries of fictional transcripts, scores them, and compares the result with the committed baseline.
 
 ```bash
 yarn benchmark:summary
 ```
 
-In Claude Code, prefer the `/benchmark-summary` skill, which has Claude grade the summaries instead of an API judge. The benchmark also runs as the **Benchmark summaries** GitHub Action, which needs the `AI_GATEWAY_API_KEY` repository secret. See [apps/web/benchmark/summary/README.md](apps/web/benchmark/summary/README.md).
+In Claude Code, prefer the `/benchmark-summary` skill, which has Claude grade the summaries instead of an API judge. It also runs as the **Benchmark** GitHub Action, which needs the `AI_GATEWAY_API_KEY` repository secret. See [apps/web/benchmark/summary/README.md](apps/web/benchmark/summary/README.md).
+
+The article benchmark writes articles for fictional videos and looks at coverage, errors, who is credited with what, and how the article reads. Use the `/benchmark-article` skill. `yarn benchmark:article` and the same GitHub Action, with `content` set to `article`, generate the articles without grading them. See [apps/web/benchmark/article/README.md](apps/web/benchmark/article/README.md).
 
 ## Scripts
 

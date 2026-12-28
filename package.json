@@ -7,6 +7,8 @@
     "packages/*"
   ],
   "scripts": {
+    "benchmark:article": "yarn workspace @readtube/web benchmark:article",
+    "benchmark:article:grade": "yarn workspace @readtube/web benchmark:article:grade",
     "benchmark:summary": "yarn workspace @readtube/web benchmark:summary",
     "benchmark:summary:grade": "yarn workspace @readtube/web benchmark:summary:grade",
     "build": "turbo build",

@@ -56,7 +56,9 @@ export type ArticleStreamEvent =
   | { error: string };
 
 export interface GenerationContext {
-  writer: WritableStreamDefaultWriter<ArticleStreamEvent>;
+  writer: Pick<WritableStreamDefaultWriter<ArticleStreamEvent>, 'write'>;
+  /** Default: `DEFAULT_AI_MODEL`. */
+  model?: string;
 }
 
 export interface ArticleGenerationStrategy {

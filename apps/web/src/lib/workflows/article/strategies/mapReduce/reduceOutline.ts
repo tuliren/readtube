@@ -45,10 +45,12 @@ const REDUCE_SCHEMA = z.object({
  */
 export async function reduceOutline(
   input: ArticleWorkflowInput,
-  briefs: SectionBrief[]
+  briefs: SectionBrief[],
+  model?: string
 ): Promise<ReducedOutline> {
   const result = await streamWithGuards({
     label: 'articleWorkflow:map-reduce:reduce',
+    model,
     prompt: buildReducePrompt(input, briefs),
     schema: REDUCE_SCHEMA,
     onPartial: async () => {

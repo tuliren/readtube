@@ -1,0 +1,144 @@
+{
+  "id": "panel-podcast",
+  "kind": "panel",
+  "language": "en",
+  "title": "51 to 49: Should a Small City Build a Tram?",
+  "channel": "Slow Streets",
+  "durationMinutes": 21,
+  "targets": [null, "zh-Hans"],
+  "speakers": [
+    "Marnie Oakhurst (host)",
+    "Desmond Pell (co-host, former city planner)",
+    "Priya Valecourt (co-host, budget reporter)",
+    "Tobias Renwick (guest, mayor of Larkhaven)"
+  ],
+  "points": [
+    {
+      "point": "Larkhaven, a city of 90,000, voted 51 to 49 (a margin of 412 votes) to build an 8 km, 14-stop tram line from the hospital to the old ropeworks.",
+      "core": true
+    },
+    {
+      "point": "The ballot price was 260 million with a 15% contingency, but it left out moving a 1931 water main under Cutler Street; the water company now asks 34 million and Renwick thinks the city should pay half.",
+      "core": true
+    },
+    {
+      "point": "Desmond Pell likes trams but thinks this is the wrong tool for a city this size, and would rather spend the money on buses every six minutes on five routes.",
+      "core": true
+    },
+    {
+      "point": "Renwick says the national fund pays 60% of a tram and nothing towards bus drivers' wages, and admits that if it paid wages they would have gone for buses first and a tram in ten years.",
+      "core": true
+    },
+    {
+      "point": "Pell says the money would run those buses for 30 years; Priya Valecourt has calculated about 19 once wages, depots and replacement buses are counted.",
+      "core": false
+    },
+    {
+      "point": "In Larkhaven's polling, 18% would leave the car at home for a bus and 33% for a tram with the same route, speed and price, because rails feel permanent.",
+      "core": true
+    },
+    {
+      "point": "Pell sees that permanence as the risk: a busway to a shopping centre that closed in 2011 could be moved in a weekend, and a tram could not.",
+      "core": true
+    },
+    {
+      "point": "Renwick once put in a bus lane on Bridge Street without consulting anyone, removed it after five months, and held the tram referendum because of that experience.",
+      "core": true
+    },
+    {
+      "point": "Valecourt disagrees with holding a referendum, because a 51 to 49 result leaves half the city feeling it lost and turns neighbours against each other.",
+      "core": true
+    },
+    {
+      "point": "Pell and Renwick defend the vote because council decisions get cancelled after elections; two earlier tram plans, in 1998 and 2009, were.",
+      "core": true
+    },
+    {
+      "point": "Renwick's biggest worry is 43 small businesses on Cutler Street facing about 14 months of trench works, with a 6 million fund that needs two years of accounts, which about a third cannot show.",
+      "core": true
+    },
+    {
+      "point": "Pell describes paying every business on Tarrow's market square a flat 400 a week without forms in 2013: it cost about 600,000, less than running claims, and only 2 of 26 closed. Renwick wants to copy it.",
+      "core": true
+    },
+    {
+      "point": "Valecourt looked at nine small cities that built lines: six beat their passenger forecasts, and the three that did not had lines that skipped the hospital.",
+      "core": true
+    },
+    {
+      "point": "Eight of those nine went over budget, by 38% on average; the exception bought second-hand trams.",
+      "core": true
+    },
+    {
+      "point": "Renwick rejected second-hand trams because they have a step, and the hospital line needs level boarding for wheelchairs.",
+      "core": false
+    },
+    {
+      "point": "Pell says the hospital argument moved them slightly: it is now \"a mistake that goes to a hospital\".",
+      "core": false
+    },
+    {
+      "point": "Predictions: Pell seven years and 340 million; Valecourt six years and 350 million; Renwick five and a half years and under 300 million; Oakhurst six years and 310 million.",
+      "core": false
+    },
+    {
+      "point": "For a town with one bus a week, Pell advises asking for one bus at the same time every day, since nobody can take a job on a weekly bus.",
+      "core": false
+    },
+    {
+      "point": "Renwick says moving the last bus from 6:10 to 6:40 raised ridership on the whole route by 9%.",
+      "core": false
+    }
+  ],
+  "attributions": [
+    {
+      "statement": "Would spend the money on buses every six minutes.",
+      "speaker": "Desmond Pell"
+    },
+    {
+      "statement": "Tells of a busway that was moved in a weekend after a shopping centre closed.",
+      "speaker": "Desmond Pell"
+    },
+    {
+      "statement": "Paid every business on a market square the same weekly amount.",
+      "speaker": "Desmond Pell"
+    },
+    {
+      "statement": "Advises a small town to ask for one bus a day at a fixed time.",
+      "speaker": "Desmond Pell"
+    },
+    {
+      "statement": "Found that moving the water main was missing from the headline cost.",
+      "speaker": "Priya Valecourt"
+    },
+    {
+      "statement": "Calculates that the money would run frequent buses for 19 years, not 30.",
+      "speaker": "Priya Valecourt"
+    },
+    {
+      "statement": "Objects to the referendum because it leaves half the city feeling it lost.",
+      "speaker": "Priya Valecourt"
+    },
+    {
+      "statement": "Compared nine small cities in a spreadsheet.",
+      "speaker": "Priya Valecourt"
+    },
+    {
+      "statement": "Would have chosen buses first if the national fund paid wages.",
+      "speaker": "Tobias Renwick"
+    },
+    {
+      "statement": "Installed a bus lane without consulting anyone and had to remove it.",
+      "speaker": "Tobias Renwick"
+    },
+    {
+      "statement": "Saw ridership rise 9% after moving the last bus half an hour later.",
+      "speaker": "Tobias Renwick"
+    },
+    {
+      "statement": "Sums up the vote as \"the rails\", because it is hard to undo.",
+      "speaker": "Marnie Oakhurst"
+    }
+  ],
+  "transcript": "So the vote was fifty-one to forty-nine. That's it. That's the margin. Four hundred and twelve people decided whether a city of ninety thousand gets a tram.\n>> And I was one of them, and I want to apologise.\n>> For which way?\n>> I'm not going to say on a microphone.\n>> [laughter] Okay. Welcome to Slow Streets, the show about small cities and the people who argue about them. I'm Marnie Oakhurst. With me as always, Desmond Pell, who spent, what is it, nineteen years in a planning office?\n>> Twenty-one. Two of them I was asleep.\n>> Twenty-one years in a planning office. And Priya Valecourt, who covers local budgets for the Tarrow Ledger and is the only person I know who reads the appendix.\n>> The appendix is where they hide the bodies. Hi.\n>> And our guest today, very excited about this one, Tobias Renwick, who drove the number four bus in Larkhaven for eleven years and has now, for the last three, been its mayor. Tobias, hello.\n>> Hello, thank you. I still have the licence, by the way. In case this goes badly.\n>> So for people who haven't followed it. Larkhaven, ninety thousand people, one river, one hill, voted last month to build a tram line. Eight kilometres, fourteen stops, from the hospital down to the old ropeworks. Tobias, you campaigned for it. Before we get into whether it's a good idea, what is it going to cost?\n>> The number on the ballot was two hundred and sixty million.\n>> And what's the real number?\n>> [laughter] Straight in. Okay. The number on the ballot is the number I believe. But I'll say what I said at every town hall, which is that number has a contingency of fifteen percent in it, and projects like this have gone over by a lot more than fifteen percent.\n>> Can I come in on that? Because I did read the appendix.\n>> Here we go.\n>> So the two-sixty is in there, and the fifteen percent is in there. But the thing that isn't in the headline number is moving the pipes. The water main under Cutler Street is from nineteen thirty-one, and it's right under the track. And there's a line in appendix F that says utility relocation is, quote, to be agreed with the water company. That's not a cost. That's a shrug.\n>> It is a shrug. That's fair. We've since got a letter from the water company. They're saying thirty-four million, and they want us to pay all of it, and I think we should pay half, because they'd have had to replace that main by twenty-thirty-five anyway.\n>> So that's new. That hasn't been reported.\n>> Well, you're a reporter.\n>> I'm writing it down right now.\n>> So two-sixty becomes two-seventy-seven if you win that argument and two-ninety-four if you lose it.\n>> Desmond did the maths in his head. That was very impressive.\n>> That's the twenty-one years.\n>> Okay so Desmond, let me go to you, because you've been, I think it's fair to say, you've been the grumpy one on this.\n>> I'm the grumpy one on everything. But yes. So my position is, I like trams. I want that on the record, I like trams, I've ridden them on holiday. I think for a city of ninety thousand this is the wrong tool. If you gave me two hundred and sixty million I'd run a bus every six minutes on five routes, for about thirty years, and I'd have change. The problem with Larkhaven's buses isn't that they're buses. It's that they come every twenty-five minutes.\n>> And I'd love that, but nobody was offering me that. That's the bit people don't get. The national fund pays sixty percent of the tram. It pays zero percent of a bus driver's wages. I drove a bus. I would have loved more buses. There isn't a pot for it.\n>> So it's not that the tram is better. It's that the tram is what you can get the money for.\n>> I wouldn't put it like that at a town hall.\n>> But you'd put it like that here.\n>> I'd say it's both. I'd say the tram is good and it's what we can get money for. If the fund paid for wages, I think honestly I'd have gone for buses first and a tram in ten years.\n>> I think that's the most honest thing a mayor has ever said on this show.\n>> We've had two mayors on this show.\n>> It's still true.\n>> [laughter] Can I add a number, though, because I think Desmond's six-minute bus thing sounds great and I ran it. Because we argued about this in the car. It's not thirty years. If you pay drivers what Larkhaven pays them now, and you count depots and replacing the buses every twelve years, it's about nineteen years.\n>> I'll take nineteen.\n>> I know you'll take nineteen, I'm just saying it's not thirty.\n>> Fine. Nineteen years of buses every six minutes. I'd still do it.\n>> Let me ask the dumb question. Why do people like trams more than buses? Because they do, right? Tobias, you had the polling.\n>> Yeah. So we polled it. Same route, same speed, same price. We said, would you leave the car at home for this. For a bus, it was eighteen percent. For a tram, thirty-three.\n>> That's huge.\n>> It's huge. And I took it personally, as you can imagine. Eleven years.\n>> What did they say when you asked why?\n>> The rails. It's the rails. People said, a bus can go away. They can cancel the bus. You can't cancel a thing that's bolted to the street. There was a woman, she runs a bakery at the bottom of the hill, and she said to me, I'd open a second shop on a tram line, I'd never open one on a bus line. And that's the whole argument, really.\n>> See, but that's what worries me. She's right, and that is the problem. You can't move it. In my office, in two thousand and four, we put a very nice busway to a shopping centre, and in two thousand and eleven the shopping centre closed. And we moved the bus. It took a weekend. If that had been a tram, it'd be a tram to a car park.\n>> But would it have closed? If it had been a tram?\n>> Oh, don't. That's a horrible question.\n>> I'm serious.\n>> I know you're serious. I don't know. Nobody knows. That's an unfalsifiable tram.\n>> [laughter] Unfalsifiable tram is the episode title.\n>> Let me tell the opposite one, though. My first year in the job, as mayor, I inherited a bus lane that I was sure would work. I was the bus guy. I thought, finally, a bus lane. Bridge Street. And I put it in without asking anybody, because I thought, who's going to object to a bus lane, and the answer is a pharmacist, a florist, and a man called Gerald with a van. And we'd taken out thirty-one parking spaces, and the pharmacy had people who couldn't walk from the next street. And I had to take it out after five months.\n>> That's a good story for a mayor to tell on himself.\n>> It cost us two hundred and ten thousand to put in and ninety to take out. And I'll be honest, that's why there was a referendum on the tram. People think I did the referendum because I was confident. I did it because of Gerald.\n>> Okay, wait, so I want to stay on that, because I actually disagree with the referendum. And I voted in it.\n>> I didn't know that, Priya. Say more.\n>> I just think, um. Fifty-one, forty-nine, you haven't settled anything. You've got half the city that feels like it lost, and you're going to dig up their street for four years. If the council had just decided, people would've been cross at the council. Now they're cross at their neighbours.\n>> Huh.\n>> I'd never thought of it like that.\n>> I don't agree, for what it's worth. I've seen the council version. In the council version they decide it, there's an election, the next lot cancel it, and you've spent eleven million on drawings. That happened to us. Twice. At least a vote is hard to cancel.\n>> That's my reason too, yes. The two previous plans, ninety-eight and two thousand and nine, both cancelled after an election.\n>> So the referendum is the rails.\n>> The referendum is the rails! Oh, that's good, Marnie.\n>> Thank you. I'm going to be insufferable about that. Okay. We're going to take a very quick break. This episode is supported by Pocketwren, the notebook that lies flat. I have one here, it genuinely lies flat, it's lying down now. You can get fifteen percent off with the code SLOWSTREETS. And we're back.\n>> That was the shortest break in history.\n>> We don't have the budget. Okay, so let's say it gets built. Tobias, what goes wrong? What's the thing you lie awake about?\n>> Cutler Street. It's forty-three small businesses, and for about fourteen months they're going to have a trench outside the door. And we've got a compensation fund, which is six million, and I don't think it's enough.\n>> What do they get?\n>> So right now the plan is, if your takings drop by more than twenty percent, you can claim up to half the loss. And you have to show two years of accounts.\n>> Which the small ones won't have.\n>> Which the small ones won't have. Priya's right. About a third of them can't show two years. The nail bar opened in the spring.\n>> Can I tell you what we did, because this is the one thing I was proud of. When we dug up the market square in Tarrow, this was twenty thirteen, we didn't do claims at all. We just gave every business on the square the same amount, four hundred a week, for as long as the fence was up. No forms. And people said that's unfair, the big ones don't need it, and that's true. But it cost us less than the claims system would have cost to run. And only two closed, out of twenty-six.\n>> How much in total?\n>> About six hundred thousand, over a year or so.\n>> Four hundred a week, twenty-six businesses, that's about ten thousand a week. So fifty-something weeks. Yeah, that works.\n>> She checks everything I say. This is what it's like.\n>> I'm stealing that. I'm actually stealing that. Forty-three businesses. Would you send me the paperwork?\n>> There isn't any paperwork. That's the point.\n>> [laughter]\n>> Okay, let me do the other side of this, because I'm the one who's supposed to be neutral. Priya, you've covered a lot of these. When you look at cities this size that built one, what actually happened?\n>> So I looked at nine. Small cities, under a hundred and fifty thousand, that opened a line in the last twenty years. And I want to be careful, because it's nine, it's not a study, it's me and a spreadsheet. Six of the nine beat their passenger forecast by year five. Three didn't. And the three that didn't all had the same thing in common, which is that the line didn't go to the hospital.\n>> Really? The hospital?\n>> The hospital. Or a university, but mostly the hospital. Because a hospital is visitors, it's staff on shifts, it's outpatients who've been told not to drive. It's all day. Commuters are twice a day. And eight of the nine went over budget. The average was thirty-eight percent.\n>> Thirty-eight.\n>> The only one that didn't was one that bought second-hand trams.\n>> Hang on, you can buy second-hand trams?\n>> You can buy second-hand trams.\n>> From where?\n>> From bigger cities. They replace the whole fleet and there's nothing wrong with the old ones. This place got twelve of them for the price of two new ones.\n>> We looked at it. The trouble is the platform height. The hospital wanted level boarding, for wheelchairs, and the old ones have a step. So I'd save maybe twenty million, and I'd have a tram to a hospital that you can't get on if you're in a wheelchair. I wasn't going to do that.\n>> No. Fair enough.\n>> So that's one where cheaper is just wrong.\n>> Desmond, does that change your mind at all? The six out of nine?\n>> It moves me a bit. I'll tell you exactly how much it moves me. I came in here thinking this was a mistake. I now think it's a mistake that goes to a hospital.\n>> [laughter] I'll take it! I'll put that on the side of the tram.\n>> A mistake that goes to a hospital.\n>> No, but seriously, the hospital thing is a good argument, and I hadn't heard it. If it was going to the ropeworks and nowhere else, I'd be out there with Gerald.\n>> Okay. Predictions. We always do this, we write them down, we play them back. The line's supposed to open in five years. Does it open on time, and what does it end up costing? Desmond.\n>> Seven years, not five. And three hundred and forty million.\n>> Priya.\n>> Six years. Three-fifty. I'm just adding thirty-eight percent, I've no imagination.\n>> Tobias, you're allowed to pass.\n>> I won't pass. Five and a half years, and under three hundred. And if it's over three hundred and fifty, I'll drive it myself. For free. For a year.\n>> That's on tape.\n>> I've got the licence!\n>> That's a bus licence.\n>> [laughter] I'll do the course.\n>> And I'll say, um, six years, three hundred and ten. I'm always in the middle, it's cowardly, I know.\n>> It is cowardly.\n>> Alright, one letter. This is from a listener called Ottilie, who says, I live in a town of twelve thousand, we have one bus and it's on Thursdays. Is there anything in this for us? Which I love. Desmond?\n>> Yeah. Actually yeah, there is. Don't ask for more buses. Ask for the same bus to come at the same time every day. Even if it's one a day. Because once a week you can't build anything on it. You can't take a job on it. A bus a day, at eight in the morning, somebody can take a job.\n>> I'd add to that. When I drove the four, the last bus was at ten past six. And the shops shut at six. And we moved it to six forty, just that, thirty minutes, and the ridership on the whole route went up nine percent. Not on that bus. On the whole route. Because people would get the bus in, in the morning, if they knew they could get home.\n>> That's lovely. The last bus sells the first bus.\n>> The last bus sells the first bus. Yes.\n>> Who pays for it, though? In Ottilie's town? Sorry. I'm sorry. It's a disease.\n>> [laughter] It's a good disease. Thank you, Ottilie. That's our show. Tobias Renwick, mayor of Larkhaven, thank you for being so, um, alarmingly honest.\n>> My press officer's going to be sick. Thank you.\n>> If you liked this, leave us a review, it helps other people who like arguing about kerbs to find us. Next time, roundabouts. Desmond's already angry.\n>> I'm furious.\n>> Bye, everyone."
+}

@@ -1,0 +1,41 @@
+{
+  "id": "investor-interview-zh",
+  "summaryCase": "investor-interview-zh",
+  "durationMinutes": 29,
+  "targets": [null],
+  "speakers": ["阿路 (host)", "邵文桥, known as 老邵 (guest)"],
+  "attributions": [
+    {
+      "statement": "Mortgaged their own home to pay salaries.",
+      "speaker": "邵文桥 (老邵)"
+    },
+    {
+      "statement": "Passed on a factory-inspection startup because its founder presented badly.",
+      "speaker": "邵文桥 (老邵)"
+    },
+    {
+      "statement": "Goes night fishing to practise waiting.",
+      "speaker": "邵文桥 (老邵)"
+    },
+    {
+      "statement": "Will not invest unless customers would suffer for two weeks without the product.",
+      "speaker": "邵文桥 (老邵)"
+    },
+    {
+      "statement": "Relies on the free meeting-notes feature built into a meeting app.",
+      "speaker": "阿路"
+    },
+    {
+      "statement": "Had a ceiling damaged by a leak from the flat upstairs.",
+      "speaker": "阿路"
+    },
+    {
+      "statement": "Compares a time-limited exclusive data licence to a rented moat.",
+      "speaker": "阿路"
+    },
+    {
+      "statement": "Asks whether three months in the customer's job is too long.",
+      "speaker": "阿路"
+    }
+  ]
+}
