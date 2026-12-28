@@ -13,8 +13,6 @@ const EASED_STAGES: GenerationStage[] = [
   { kind: 'queued' },
   { kind: 'resuming' },
   { kind: 'drafting' },
-  { kind: 'embedding' },
-  { kind: 'reducing' },
 ];
 
 describe('stageProgress', () => {
@@ -47,13 +45,25 @@ describe('stageProgress', () => {
   });
 
   it.each([
-    [0, 10, 40],
     [5, 10, 40 + (PROGRESS_CAP - 40) * 0.85 * 0.5],
     [10, 10, 40 + (PROGRESS_CAP - 40) * 0.85],
     [3, 0, 40],
   ])('writing with %i of %i sections ready tracks the real fraction', (ready, total, expected) => {
     const stage: GenerationStage = { kind: 'writing', sectionsReady: ready, sectionsTotal: total };
     expect(stageProgress(40, stage, 999_999)).toBeCloseTo(expected);
+  });
+
+  it('keeps moving while no section is ready, and stays below the later ones', () => {
+    const writing = (sectionsReady: number): GenerationStage => ({
+      kind: 'writing',
+      sectionsReady,
+      sectionsTotal: 10,
+    });
+    expect(stageProgress(40, writing(0), 0)).toBe(40);
+    expect(stageProgress(40, writing(0), 10_000)).toBeGreaterThan(40);
+    expect(stageProgress(40, writing(0), 999_999)).toBeLessThan(
+      stageProgress(40, writing(2), 999_999)
+    );
   });
 });
 
@@ -67,10 +77,13 @@ describe('stageCopy', () => {
     expect(stageCopy(stage, subject).title).toBe(title);
   });
 
-  it('reports section progress as the writing detail', () => {
+  it.each([
+    [0, expect.stringContaining('keeps running in the background')],
+    [2, '2 of 7 ready'],
+  ])('describes writing with %i sections ready', (sectionsReady, detail) => {
     expect(
-      stageCopy({ kind: 'writing', sectionsReady: 2, sectionsTotal: 7 }, 'article').detail
-    ).toBe('2 of 7 ready');
+      stageCopy({ kind: 'writing', sectionsReady, sectionsTotal: 7 }, 'article').detail
+    ).toEqual(detail);
   });
 
   it.each(EASED_STAGES.map((stage) => [stage.kind, stage]))(

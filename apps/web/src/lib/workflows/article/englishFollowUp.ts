@@ -4,7 +4,7 @@ import { start } from 'workflow/api';
 import type { EnglishFollowUpSlot } from '@/lib/language/englishFollowUp';
 import { articleWorkflow } from '@/lib/workflows/article';
 import { claimArticleSlot, isArticleSlotCovered } from '@/lib/workflows/article/slot';
-import type { ArticleWorkflowInput } from '@/lib/workflows/article/strategies/types';
+import type { ArticleWorkflowInput } from '@/lib/workflows/article/types';
 import { startEnglishFollowUp } from '@/lib/workflows/englishFollowUp';
 
 /**

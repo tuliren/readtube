@@ -15,10 +15,13 @@ export interface ArticleRun {
   target: string | null;
   /** 0-based repetition of the same case and target. */
   run: number;
-  strategy: string;
   article: string;
   checks: ArticleChecks;
   latencyMs: number;
+  /** Until the reader saw what the video is about. Missing in older files. */
+  overviewMs?: number;
+  /** Until the text of the article began to arrive. Missing in older files. */
+  firstTextMs?: number;
   costUsd: number | null;
 }
 

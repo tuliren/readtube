@@ -119,7 +119,7 @@ Until a Summary / Article generation has readable text, the tab shows `Generatio
 
 1. **Fetching the transcript**: when the shared transcript status isn't `present`, the reader POSTs `/transcript` first as its own step (the generate routes still run `ensureTranscript`, now a cache hit), so the slow upstream caption lookup is visible instead of folded into one silent wait.
 2. **Starting** (generate POST in flight) → **queued** (stream open, workflow not yet reporting) → **reading the transcript** once the workflow's generation step emits `{ phase: 'generating' }` (summary and article both emit it before the first model call; cache replays skip it). A GET tap-in starts at **reconnecting**.
-3. Map-reduce articles add **mapping topics** (`phase: 'embedding'`), **writing N sections** with real `ready / total` progress, and **polishing the outline** (`phase: 'reducing'`). For map-reduce the box stays below the sections as they land (so auto-follow keeps it in view); single-pass and summary hand over to the live text on the first delta.
+3. Articles add **writing N sections** with real `ready / total` progress once writing starts (`phase: 'planning'`). Until the first text, `ArticlePreview` below the box shows the overview and then the outline (see "Tuning article generation"). The box then moves below the sections as they land (so auto-follow keeps it in view); a summary hands over to the live text on the first delta.
 
 The bar has no real signal for most stages, so `stageProgress` eases each stage toward a stage-specific share of the remaining distance to 95% (exponential approach, slowing the longer it runs) and re-bases from the displayed value on every stage change, so it never moves backwards.
 
@@ -282,13 +282,23 @@ The inbox list's own search box (`SearchInput.tsx`, the `q=` inbox query param) 
 
 ## Tuning article generation
 
-Article generation picks between **single-pass** (one LLM call) and **map-reduce** (split the transcript into sections, generate in parallel, then a reduce pass consolidates the outline). Every knob lives in `apps/web/src/constants.ts` and is documented inline — the highlights:
+An article lets someone read a video in full detail. It is written by a narrator in the third person, so it never slips between "I" and "they". A conversation becomes an edited dialogue instead, with a name on every turn. The steps (`lib/workflows/article/`):
 
-- `MAP_REDUCE_THRESHOLD_MINUTES` — at/above uses map-reduce, below uses single-pass. Falls back to transcript reading time when `durationSeconds` is missing; set huge to disable map-reduce.
-- `SECTION_TARGET_WORDS` — the one knob for section size; `MIN/MAX_SECTION_WORDS` derive from it (0.5×/2×). Lower for more, smaller sections.
-- `MAX_SECTIONS`, `MAX_PARALLEL_SECTIONS`, `EMBED_WINDOW_WORDS`, `TOPIC_BOUNDARY_DISTANCE` — map-reduce caps, per-section concurrency, and the topic-shift cosine threshold (lower → more semantic cuts).
-- `MAX_PRESTREAM_ATTEMPTS`, `STREAM_INACTIVITY_TIMEOUT_MS` — retry + watchdog around `streamText`; raise the timeout if slow-but-healthy streams trip the watchdog.
+1. **Blocks** (`blocks.ts`). The transcript is cut into numbered sentences, or caption lines when it has no punctuation, so the model can point at a place in it.
+2. **Overview** (`plan.ts`). The only call that reads the whole transcript, so its answer is kept short: a sentence or two on what the video is about (only shown to the reader), the format (conversation, tutorial, review, story, news, explainer), who speaks, how to spell names, and the currency if one is named.
+3. **Outlines** (`plan.ts`). The transcript is cut into parts of about 3,000 words, and each is outlined by its own call: where each section starts, its heading, and a brief for its writer. A part ends after a number of words, not where a topic does, so the call also sees 1,000 words on both sides. A topic that crosses an edge stays in the section where it began. If it began only a few lines before the edge, both parts have a section for it, and code gives those lines to the second one (`joinOutlines`). Otherwise the first writer gets a brief with next to no transcript and makes up the rest.
+4. **Speakers** (`speakers.ts`, conversations only). Transcripts have no names, and when sections worked them out by themselves, names were swapped. Separate calls name the speaker of every line, each for about 1,000 words with 2,000 on both sides for context, because the line that gives someone away is often far from the one in doubt. They are the only ones that ask for reasoning, which makes them the slowest step.
+5. **Sections** (`section.ts`). Each writer gets the overview, all headings, its own part of the transcript, and a little text on both sides for context. Code adds the headings and joins the sections. Nothing rewrites the result.
 
-Each map-reduce run logs one `[articleWorkflow:map-reduce] section grouping summary` (`console.info`) with window/word/section counts, distance stats, and per-section cut reasons — read it to see why a section count was chosen. A `(fallback)` label means the embedding pipeline failed and deterministic word-count chunking was used.
+The overview and the outlines run at the same time. Speakers start once the overview says who there is, and a section starts as soon as the outline is complete and the names in and around it are known. The amount of text per call is fixed, so a two-hour video needs more calls than a short one, not longer ones.
+
+- The format picks the writing instructions: the dialogue for a conversation with two or more speakers, otherwise the narrator with a few rules for that format.
+- The starts of sections are sorted and cleaned up in code, so every part of the transcript is covered exactly once.
+- The reader has something to read from the first seconds (`ArticlePreview`): the overview as it is written, then the headings. The opening section replaces them, and it is sent every 400 ms while it is being written. The other sections reach the client whole, in the order they finish.
+- The table of contents lists the sections that have arrived, and its links work right away. Until the article is complete, heading ids include the number of the section (`headingDomId`), so they stay the same when an earlier section arrives.
+
+Knobs in `apps/web/src/constants.ts`: `ARTICLE_PART_WORDS` (what one outline covers) and `OUTLINE_CONTEXT_WORDS` (what it sees on both sides), `ARTICLE_SECTION_WORDS` (what a section aims for), `MAX_ARTICLE_SECTIONS`, `ARTICLE_CONTEXT_WORDS` (text shown on both sides), `SPEAKER_PART_WORDS`, `MAX_SPEAKER_PARTS`, and `SPEAKER_CONTEXT_WORDS` (the same for naming speakers), `MAX_PARALLEL_SECTIONS`, and `MAX_ARTICLE_CALL_ATTEMPTS` with `STREAM_INACTIVITY_TIMEOUT_MS` (retry and watchdog for each call).
+
+After a change, run the `benchmark-article` skill and bump `ARTICLE_PROMPT_VERSION`. Existing articles are not regenerated.
 
 Content regeneration (article, summary fields, and transcript) is available only in local development. Staging and production hide regeneration controls and enforce the restriction in generation APIs; initial generation and cached content remain available.

@@ -3,7 +3,7 @@ import '@tests/integration-tests';
 import { franc } from 'franc';
 
 import { startEnglishArticleFollowUp } from '@/lib/workflows/article/englishFollowUp';
-import type { ArticleWorkflowInput } from '@/lib/workflows/article/strategies/types';
+import type { ArticleWorkflowInput } from '@/lib/workflows/article/types';
 
 const mockStart = jest.fn();
 const mockGetRun = jest.fn();
@@ -82,7 +82,6 @@ function buildInput(
     videoTitle: 'Follow-up test video',
     channelName: 'Follow-up channel',
     sourceLanguage: language == null ? sourceLanguage : null,
-    durationSeconds: 600,
     userRequestId: 'original-request',
   };
 }

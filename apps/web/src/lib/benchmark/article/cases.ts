@@ -6,7 +6,7 @@ import { answerKeyPointSchema } from '@/lib/benchmark/summary/cases';
 
 const sharedFields = {
   id: z.string().regex(/^[a-z0-9-]+$/),
-  /** Decides the generation strategy, like a real video's duration. */
+  /** Spreads the captions over the video. */
   durationMinutes: z.number().positive(),
   /** Article languages to generate. null = the transcript's own. */
   targets: z.array(z.string().min(2).nullable()).min(1),

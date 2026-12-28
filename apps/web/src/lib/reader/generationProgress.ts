@@ -10,10 +10,8 @@
  *   queued        stream open, workflow hasn't reported in yet
  *   resuming      tapped into an already-running generation
  *   drafting      workflow emitted `phase: 'generating'`; model is
- *                 reading the transcript, no tokens yet
- *   embedding     map-reduce: finding topic boundaries
- *   writing       map-reduce: section bodies in flight
- *   reducing      map-reduce: consolidating the outline
+ *                 reading the transcript, no text yet
+ *   writing       article only: section bodies in flight
  */
 export type GenerationStage =
   | { kind: 'transcript' }
@@ -22,9 +20,7 @@ export type GenerationStage =
   | { kind: 'queued' }
   | { kind: 'resuming' }
   | { kind: 'drafting' }
-  | { kind: 'embedding' }
-  | { kind: 'writing'; sectionsReady: number; sectionsTotal: number }
-  | { kind: 'reducing' };
+  | { kind: 'writing'; sectionsReady: number; sectionsTotal: number };
 
 export type GenerationSubject = 'summary' | 'article';
 
@@ -51,20 +47,22 @@ const CREEP: Record<Exclude<GenerationStage['kind'], 'writing'>, CreepParams> = 
   queued: { share: 0.3, tauMs: 5_000 },
   resuming: { share: 0.5, tauMs: 3_000 },
   drafting: { share: 0.6, tauMs: 15_000 },
-  embedding: { share: 0.25, tauMs: 8_000 },
-  reducing: { share: 0.6, tauMs: 8_000 },
 };
 
 /** Share of the remaining distance covered once every section is in. */
 const WRITING_SHARE = 0.85;
+
+/** Before the first section is in there is nothing to count, so the bar
+ *  eases a little way, as in the stages without a signal. */
+const FIRST_SECTION: CreepParams = { share: 0.15, tauMs: 20_000 };
 
 /**
  * Progress (0–PROGRESS_CAP) for a stage that started at `base`
  * percent `elapsedMs` ago. Most stages have no real progress signal,
  * so the bar eases toward a stage-specific ceiling and slows down the
  * longer the stage runs, which reads as "still working" without ever
- * stalling or overshooting. Map-reduce writing has a real signal
- * (sections ready / total) and uses it directly.
+ * stalling or overshooting. Writing sections has a real signal
+ * (sections ready / total) and uses it once the first ones are in.
  *
  * Callers keep `base` at the value displayed when the stage began, so
  * the bar stays monotonic across stage changes.
@@ -72,16 +70,16 @@ const WRITING_SHARE = 0.85;
 export function stageProgress(base: number, stage: GenerationStage, elapsedMs: number): number {
   const start = clamp(base, 0, PROGRESS_CAP);
   const remaining = PROGRESS_CAP - start;
+  const ease = ({ share, tauMs }: CreepParams) =>
+    start + remaining * share * (1 - Math.exp(-Math.max(elapsedMs, 0) / tauMs));
   if (stage.kind === 'writing') {
     if (stage.sectionsTotal <= 0) {
       return start;
     }
     const fraction = clamp(stage.sectionsReady / stage.sectionsTotal, 0, 1);
-    return start + remaining * WRITING_SHARE * fraction;
+    return Math.max(ease(FIRST_SECTION), start + remaining * WRITING_SHARE * fraction);
   }
-  const { share, tauMs } = CREEP[stage.kind];
-  const eased = 1 - Math.exp(-Math.max(elapsedMs, 0) / tauMs);
-  return start + remaining * share * eased;
+  return ease(CREEP[stage.kind]);
 }
 
 export interface StageCopy {
@@ -123,20 +121,13 @@ export function stageCopy(stage: GenerationStage, subject: GenerationSubject): S
         title: 'Reading the transcript',
         detail: `The ${subject} will start appearing here as soon as the AI begins writing.`,
       };
-    case 'embedding':
-      return {
-        title: 'Mapping the topics in this long video',
-        detail: 'Long videos are split into sections that are written in parallel.',
-      };
     case 'writing':
       return {
         title: `Writing ${stage.sectionsTotal} ${stage.sectionsTotal === 1 ? 'section' : 'sections'}`,
-        detail: `${stage.sectionsReady} of ${stage.sectionsTotal} ready`,
-      };
-    case 'reducing':
-      return {
-        title: 'Polishing the outline',
-        detail: 'Tidying section headings across the article.',
+        detail:
+          stage.sectionsReady === 0
+            ? 'The text will appear here soon. You can leave this page; it keeps running in the background.'
+            : `${stage.sectionsReady} of ${stage.sectionsTotal} ready`,
       };
   }
 }

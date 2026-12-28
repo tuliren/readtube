@@ -164,10 +164,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     `[article/POST] Generating article for video ${id} (style=${style}, language=${target ?? 'original'}), user ${userId}`
   );
 
-  // Look up title + channel name + duration first; ensureTranscript
-  // will do its own IDOR check + transcript resolution. Duration
-  // drives the article workflow's strategy selection — videos at or
-  // above MAP_REDUCE_THRESHOLD_MINUTES use the map-reduce path.
+  // Look up title + channel name first; ensureTranscript will do its
+  // own IDOR check + transcript resolution.
   const video = await prisma.video.findFirst({
     where: {
       id,
@@ -176,7 +174,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     select: {
       id: true,
       title: true,
-      duration_seconds: true,
       channel: { select: { name: true } },
     },
   });
@@ -315,7 +312,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   // For "Original" requests, detect the transcript's source language
-  // server-side and feed it to the strategy. See the matching call in
+  // server-side and feed it to the workflow. See the matching call in
   // the summary route for the rationale — this avoids relying on the
   // model to detect from prompt body, which has been unreliable on
   // transcripts with mixed scripts or heavy code-switching. Falls
@@ -338,9 +335,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   // workflow keeps running, persists the row on completion, and the
   // user picks it up via the existing-article GET on next visit.
   // Persistence is all-or-nothing — only the final persist step
-  // touches the DB, so a half-streamed article never lands. The
-  // workflow's strategy selector reads `durationSeconds` to choose
-  // single-pass vs map-reduce.
+  // touches the DB, so a half-streamed article never lands.
   const articleInput: ArticleWorkflowInput = {
     transcriptId: transcript.id,
     style,
@@ -349,7 +344,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     videoTitle: video.title,
     channelName: video.channel.name,
     sourceLanguage,
-    durationSeconds: video.duration_seconds,
     userRequestId: userRequest?.id ?? null,
   };
   // The dev-only Regenerate (`force`) runs a fresh workflow without

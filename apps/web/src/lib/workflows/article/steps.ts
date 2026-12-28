@@ -1,5 +1,5 @@
 import { GenerationStatus, Prisma, UserRequestOutcome, prisma } from '@readtube/database';
-import { FatalError, getWorkflowMetadata, getWritable } from 'workflow';
+import { getWorkflowMetadata, getWritable } from 'workflow';
 
 import { DEFAULT_AI_MODEL } from '@/constants';
 import { CURRENT_FRONTMATTER_VERSION, serializeMarkdownDocument } from '@/lib/markdownFrontmatter';
@@ -7,20 +7,10 @@ import { completeUserRequest } from '@/lib/usage/userRequest';
 import { emitTerminalEvent } from '@/lib/workflows/emitTerminalEvent';
 import { revertArticleRow } from '@/lib/workflows/runRegistry';
 
+import { generateArticle } from './generateArticle';
 import { ARTICLE_PROMPT_VERSION } from './promptVersion';
-import { selectStrategy } from './strategies/select';
-import type {
-  ArticleStreamEvent,
-  ArticleWorkflowInput,
-  GeneratedArticle,
-} from './strategies/types';
+import type { ArticleStreamEvent, ArticleWorkflowInput, GeneratedArticle } from './types';
 
-// Re-export so existing imports (`@/lib/workflows/article` and
-// `@/lib/workflows/article/steps`) continue to work after the
-// strategy-pattern refactor moved the canonical definitions. The
-// flush-coalescing constants and ARTICLE_SCHEMA now live with the
-// single-pass strategy (`./strategies/singlePass.ts`); main's bump of
-// FLUSH_CHARS/FLUSH_INTERVAL_MS is mirrored there.
 export type { ArticleStreamEvent, ArticleWorkflowInput, GeneratedArticle };
 
 export async function generateArticleStep(input: ArticleWorkflowInput): Promise<GeneratedArticle> {
@@ -31,8 +21,7 @@ export async function generateArticleStep(input: ArticleWorkflowInput): Promise<
 
   try {
     await writer.write({ phase: 'generating' });
-    const strategy = selectStrategy(input);
-    return await strategy.generate(input, { writer });
+    return await generateArticle(input, { writer });
   } finally {
     writer.releaseLock();
   }
@@ -169,9 +158,3 @@ export async function emitTerminalEventStep(event: ArticleStreamEvent): Promise<
   'use step';
   await emitTerminalEvent(event);
 }
-
-// Surfaced so the workflow orchestrator can throw FatalError when a
-// strategy reports zero content. (Callers in strategies already throw
-// FatalError directly; this re-export simplifies workflows that need
-// to construct one without importing from the underlying package.)
-export { FatalError };
