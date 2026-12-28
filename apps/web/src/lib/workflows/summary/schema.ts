@@ -20,18 +20,16 @@ export function buildSummarySchema(fields: readonly SummaryField[]) {
   if (fields.includes('headline')) {
     shape.headline = z.string().describe(SECTION_BODIES.headline);
   }
-  // `full` before `short` on purpose: the model generates fields in
-  // schema property order, and writing the full summary first (then
-  // distilling the short from it) keeps the full from anchoring on a
-  // just-written digest. See SUMMARY_FIELDS in promptSections.ts.
-  if (fields.includes('full')) {
-    shape.full = buildFullSummarySchema(HAS_LATEX_DESCRIPTION);
-  }
+  // The model generates fields in schema property order, so this must
+  // match SUMMARY_FIELDS in promptSections.ts.
   if (fields.includes('short')) {
     shape.short = z.object({
       content: z.string().describe(SHORT_CONTENT_DESCRIPTION),
       hasLatex: z.boolean().describe(HAS_LATEX_DESCRIPTION),
     });
+  }
+  if (fields.includes('full')) {
+    shape.full = buildFullSummarySchema(HAS_LATEX_DESCRIPTION);
   }
   return z.object(shape);
 }

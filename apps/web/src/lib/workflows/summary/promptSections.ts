@@ -1,15 +1,15 @@
 /** Recorded on every generated row. Bump on any prompt or schema change, and
  *  rerun the summary benchmark (`benchmark/summary/README.md`). */
-export const SUMMARY_PROMPT_VERSION = 'v12';
+export const SUMMARY_PROMPT_VERSION = 'v13';
 
 export type SummaryField = 'headline' | 'short' | 'full';
 // Order matters: it sets both the prompt section order and the JSON
 // schema property order, and the model generates fields in schema
-// order. `full` deliberately precedes `short` — the model writes the
-// rich summary directly from the transcript first, then distills the
-// short one from it. The reverse order anchored the full summary on
-// the just-written digest and it came out barely longer.
-export const SUMMARY_FIELDS: readonly SummaryField[] = ['headline', 'full', 'short'] as const;
+// order. It matches the reader, so a summary fills in from top to
+// bottom. Writing `short` first can anchor the full summary on the
+// digest; SHORT_FULL_DISTINCTION and the list of key points
+// (fullSummary.ts) guard against that. Benchmark any change here.
+export const SUMMARY_FIELDS: readonly SummaryField[] = ['headline', 'short', 'full'] as const;
 
 /**
  * Per-field generation rules. Single source of truth for the model-facing
@@ -41,4 +41,4 @@ export const SECTION_BODIES: Record<SummaryField, string> = {
 export const FULL_LAYOUT_RULE = `Imagine shuffling the points. "paragraphs" if the result would no longer make sense, because the points tell a story in order or build one argument step by step. "numbered" if each point would still stand on its own (separate lessons, tips, reasons, rankings, news items), or if the points are steps the reader would follow.`;
 
 export const SHORT_FULL_DISTINCTION =
-  'The field order is deliberate: write the FULL summary first, directly from the transcript, then distill the SHORT summary from the full. The two differ in altitude, not just length — the full presents each key point with the most valuable material the video attaches to it; the short keeps only the core point and the most important context.';
+  'Write the SHORT and the FULL summary each directly from the transcript. The FULL summary comes second but is not an expansion of the SHORT one: go back to the transcript and cover every key point in it, including those the short leaves out. The two differ in altitude, not just length — the full presents each key point with the most valuable material the video attaches to it; the short keeps only the core point and the most important context.';
