@@ -1,8 +1,8 @@
 'use client';
 
-import ReactMarkdown, { type Components } from 'react-markdown';
+import ReactMarkdown from 'react-markdown';
 
-import { headingDomId } from '@/lib/reader/extractArticleHeadings';
+import rehypeHeadingIds from '@/lib/reader/rehypeHeadingIds';
 import remarkBulletsToParagraphs from '@/lib/reader/remarkBulletsToParagraphs';
 
 import { buildMarkdownPlugins } from './articleMarkdownPlugins';
@@ -38,30 +38,6 @@ interface Props {
 const BASE_CLASS =
   'prose prose-gray dark:prose-invert max-w-none font-sans text-[17px] leading-[1.8]';
 
-// Heading components tag each `##` / `###` with a stable DOM id derived
-// from its source line number. `FloatingToc` scrolls to these ids when
-// the reader clicks a TOC entry, and uses the same ids as its
-// IntersectionObserver targets. `scroll-mt-20` keeps the target from
-// disappearing behind the sticky reader header on smooth scroll.
-const HEADING_COMPONENTS: Components = {
-  h2: ({ node, children, ...props }) => {
-    const line = node?.position?.start?.line ?? 0;
-    return (
-      <h2 id={headingDomId(2, line)} className="scroll-mt-20" {...props}>
-        {children}
-      </h2>
-    );
-  },
-  h3: ({ node, children, ...props }) => {
-    const line = node?.position?.start?.line ?? 0;
-    return (
-      <h3 id={headingDomId(3, line)} className="scroll-mt-20" {...props}>
-        {children}
-      </h3>
-    );
-  },
-};
-
 /**
  * Shared Markdown renderer for AI-generated reader content (summaries,
  * articles). The remark/rehype plugin set lives in
@@ -89,8 +65,9 @@ export default function ArticleMarkdown({
             ? [...remarkPlugins, remarkBulletsToParagraphs]
             : remarkPlugins
         }
-        rehypePlugins={rehypePlugins}
-        components={enableHeadingIds === true ? HEADING_COMPONENTS : undefined}
+        rehypePlugins={
+          enableHeadingIds === true ? [...rehypePlugins, rehypeHeadingIds] : rehypePlugins
+        }
       >
         {children}
       </ReactMarkdown>

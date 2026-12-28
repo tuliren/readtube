@@ -1,4 +1,4 @@
-import { createArticleStreamHandler } from '../articleStreamHandler';
+import { createArticleStreamHandler, sectionHeadings } from '../articleStreamHandler';
 
 function setup(events: unknown[]) {
   const setters = {
@@ -96,5 +96,21 @@ describe('createArticleStreamHandler', () => {
       sawDone: false,
       error: 'Nope',
     });
+  });
+});
+
+describe('sectionHeadings', () => {
+  const first = { topic: 'First', body: 'Text\n\n### Detail', hasLatex: false };
+  const last = { topic: 'Last', body: 'Text', hasLatex: false };
+
+  it('lists the headings in reading order, whatever order the sections came in', () => {
+    const headings = sectionHeadings({ 4: last, 0: first });
+    expect(headings.map(({ label }) => label)).toEqual(['First', 'Detail', 'Last']);
+    expect(new Set(headings.map(({ id }) => id)).size).toBe(3);
+  });
+
+  it('keeps the id of a heading when an earlier section arrives', () => {
+    const [before] = sectionHeadings({ 4: last });
+    expect(sectionHeadings({ 0: first, 4: last })).toContainEqual(before);
   });
 });

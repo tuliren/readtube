@@ -1,3 +1,5 @@
+import type { TocItem } from '@/components/reader/FloatingToc';
+import { extractArticleHeadings } from '@/lib/reader/extractArticleHeadings';
 import type { ArticleOverviewPreview } from '@/lib/workflows/article/types';
 
 /**
@@ -55,6 +57,15 @@ export interface ArticleStreamHandler {
 
 export function sectionMarkdown({ topic, body }: SectionState): string {
   return topic.trim().length > 0 ? `## ${topic}\n\n${body.trim()}` : body.trim();
+}
+
+/** The table of contents for the sections that have arrived so far, with
+ *  the ids that `StreamingArticleBody` puts on their headings. */
+export function sectionHeadings(sections: Record<number, SectionState>): TocItem[] {
+  // Integer keys iterate in ascending order, whatever order they came in.
+  return Object.entries(sections).flatMap(([index, section]) =>
+    extractArticleHeadings(sectionMarkdown(section), Number(index))
+  );
 }
 
 export function createArticleStreamHandler(setters: ArticleStreamSetters): ArticleStreamHandler {

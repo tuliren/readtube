@@ -295,6 +295,7 @@ The overview and the outlines run at the same time. Speakers start once the over
 - The format picks the writing instructions: the dialogue for a conversation with two or more speakers, otherwise the narrator with a few rules for that format.
 - The starts of sections are sorted and cleaned up in code, so every part of the transcript is covered exactly once.
 - The reader has something to read from the first seconds (`ArticlePreview`): the overview as it is written, then the headings. The opening section replaces them, and it is sent every 400 ms while it is being written. The other sections reach the client whole, in the order they finish.
+- The table of contents lists the sections that have arrived, and its links work right away. Until the article is complete, heading ids include the number of the section (`headingDomId`), so they stay the same when an earlier section arrives.
 
 Knobs in `apps/web/src/constants.ts`: `ARTICLE_PART_WORDS` (what one outline covers) and `OUTLINE_CONTEXT_WORDS` (what it sees on both sides), `ARTICLE_SECTION_WORDS` (what a section aims for), `MAX_ARTICLE_SECTIONS`, `ARTICLE_CONTEXT_WORDS` (text shown on both sides), `SPEAKER_PART_WORDS`, `MAX_SPEAKER_PARTS`, and `SPEAKER_CONTEXT_WORDS` (the same for naming speakers), `MAX_PARALLEL_SECTIONS`, and `MAX_ARTICLE_CALL_ATTEMPTS` with `STREAM_INACTIVITY_TIMEOUT_MS` (retry and watchdog for each call).
 

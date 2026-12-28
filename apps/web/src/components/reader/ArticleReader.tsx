@@ -32,6 +32,7 @@ import {
   EMPTY_PREVIEW,
   type SectionState,
   createArticleStreamHandler,
+  sectionHeadings,
 } from './articleStreamHandler';
 
 interface Props {
@@ -251,7 +252,14 @@ export default function ArticleReader({
   // article streams in. Cheap — one regex pass per line. Declared up
   // here with the other hooks so it stays above the status-specific
   // early returns below; moving it lower would trip rules-of-hooks.
-  const tocItems = useMemo(() => extractArticleHeadings(content), [content]);
+  // The ids must match the body on screen: section by section while the
+  // article is being written, one document after that.
+  const isStreaming = status === 'streaming';
+  const showsSections = isStreaming && sectionsTotal != null;
+  const tocItems = useMemo(
+    () => (showsSections ? sectionHeadings(sectionStates) : extractArticleHeadings(content)),
+    [showsSections, sectionStates, content]
+  );
 
   // Route a transcript-related outcome into the tab's state. Returns
   // true only when the transcript is ready and generation can go on.
@@ -489,7 +497,6 @@ export default function ArticleReader({
 
   const trimmedContent = content.trim();
   const hasText = trimmedContent.length > 0;
-  const isStreaming = status === 'streaming';
   // The progress box covers the wait before any text, then stays (with
   // real section counts) below the sections as they land, since those
   // arrive in whole-section jumps.
@@ -520,7 +527,7 @@ export default function ArticleReader({
           disabled={!hasText || isStreaming}
         />
       </div>
-      {isStreaming && sectionsTotal != null ? (
+      {showsSections ? (
         // Skeletons for every planned section would just repeat the
         // box's message; wait for the first real one.
         hasText && <StreamingArticleBody sectionsTotal={sectionsTotal} sections={sectionStates} />

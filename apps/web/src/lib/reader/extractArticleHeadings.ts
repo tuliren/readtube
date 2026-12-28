@@ -11,12 +11,15 @@ const FENCE_RE = /^\s*```/;
  * Walks the markdown body line-by-line, collects `##` and `###`
  * headings, and assigns each one a DOM id derived from its line number.
  *
- * The companion `ArticleMarkdown` override generates the same ids via
+ * The companion `rehypeHeadingIds` plugin generates the same ids via
  * `node.position.start.line` — both read from the same stripped body,
  * so the counters line up. Code fences are skipped so that `## hash`
  * inside a triple-backtick block doesn't get promoted to a heading.
+ *
+ * Pass `section` when `body` is one section of an article that is still
+ * being written.
  */
-export function extractArticleHeadings(body: string): TocItem[] {
+export function extractArticleHeadings(body: string, section?: number): TocItem[] {
   const items: TocItem[] = [];
   const lines = body.split('\n');
   let inFence = false;
@@ -39,7 +42,7 @@ export function extractArticleHeadings(body: string): TocItem[] {
       continue;
     }
     items.push({
-      id: headingDomId(level, i + 1),
+      id: headingDomId(level, i + 1, section),
       label: text,
       level,
     });
@@ -49,8 +52,13 @@ export function extractArticleHeadings(body: string): TocItem[] {
 
 /**
  * Stable DOM id for a markdown heading. Shared by the TOC extractor
- * and the `ArticleMarkdown` heading override so clicks resolve.
+ * and `rehypeHeadingIds` so clicks resolve.
+ *
+ * While an article streams in, each section is rendered on its own and
+ * `line` counts from the top of that section. The section's index keeps
+ * the ids apart, and they don't change when an earlier section arrives.
  */
-export function headingDomId(level: 2 | 3, line: number): string {
-  return `toc-h${level}-${line}`;
+export function headingDomId(level: 2 | 3, line: number, section?: number): string {
+  const prefix = section != null ? `toc-s${section}` : 'toc';
+  return `${prefix}-h${level}-${line}`;
 }
