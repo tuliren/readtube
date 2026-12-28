@@ -15,7 +15,6 @@ export interface ArticleRun {
   target: string | null;
   /** 0-based repetition of the same case and target. */
   run: number;
-  strategy: string;
   article: string;
   checks: ArticleChecks;
   latencyMs: number;

@@ -52,13 +52,11 @@ const SEQUENCE: GenerationStage[] = [
   { kind: 'transcript' },
   { kind: 'starting' },
   { kind: 'queued' },
-  { kind: 'embedding' },
   { kind: 'writing', sectionsReady: 0, sectionsTotal: 4 },
   { kind: 'writing', sectionsReady: 1, sectionsTotal: 4 },
   { kind: 'writing', sectionsReady: 2, sectionsTotal: 4 },
   { kind: 'writing', sectionsReady: 3, sectionsTotal: 4 },
   { kind: 'writing', sectionsReady: 4, sectionsTotal: 4 },
-  { kind: 'reducing' },
 ];
 
 function SequenceDemo() {

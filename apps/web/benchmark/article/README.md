@@ -63,7 +63,7 @@ When a change is intentional and the results are accepted, run `yarn benchmark:a
 
 Each file in `cases/` is a video with an answer key. `summaryCase` reuses the transcript and key points of a case of the [summary benchmark](../summary/README.md), so a change there changes this benchmark too. **Every case is fictional.** This repository and its Action logs are public, so never add a real video's transcript, title, or ID.
 
-- `durationMinutes` decides how the article is generated, as it does for a real video.
+- `durationMinutes` sets the time stamps of the captions.
 - `targets` are the article's languages. `null` is the transcript's own.
 - `attributions` are statements that a reader must be able to credit to the right person. For conversations only.
 

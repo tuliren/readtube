@@ -16,8 +16,6 @@ export interface ArticleWorkflowInput {
    * explicit target-language requests since those force translation.
    */
   sourceLanguage: string | null;
-  /** Drives strategy selection — see `selectStrategy`. */
-  durationSeconds: number | null;
   /**
    * Optional pointer to the row in `UserRequest` that triggered this
    * workflow. Set by the route's normal-generate path so the persist
@@ -32,25 +30,22 @@ export interface ArticleWorkflowInput {
 export interface GeneratedArticle {
   content: string;
   hasLatex: boolean;
-  /** Aggregated token usage across all LLM calls in the strategy. Best-effort. */
+  /** Token usage summed over all model calls. Best-effort. */
   usage: unknown;
 }
 
 export type ArticleStreamEvent =
-  // Emitted once when the generation step begins, before any strategy
-  // work. Lets the client tell "workflow still queued" apart from
+  // Emitted once when the generation step begins, before any model
+  // call. Lets the client tell "workflow still queued" apart from
   // "model is reading the transcript" in its progress box.
   | { phase: 'generating' }
-  // Single-pass + cache replay:
+  // The outline is ready and the sections are being written:
+  | { phase: 'planning'; sectionsTotal: number }
+  // One per section, in the order they finish:
+  | { section: number; topic: string; body: string; hasLatex: boolean }
+  // The whole article, also sent by cache replays:
   | { delta: string }
   | { hasLatex: boolean }
-  // Map-reduce phases (the wire stays additive; consumers that don't
-  // know about these events just ignore them):
-  | { phase: 'embedding' }
-  | { phase: 'planning'; sectionsTotal: number }
-  | { phase: 'reducing' }
-  | { section: number; topic: string; body: string; hasLatex: boolean }
-  | { reduce: { articleTitle: string; headings: string[] } }
   // Terminal:
   | { type: 'done' }
   | { error: string };
@@ -59,9 +54,4 @@ export interface GenerationContext {
   writer: Pick<WritableStreamDefaultWriter<ArticleStreamEvent>, 'write'>;
   /** Default: `DEFAULT_AI_MODEL`. */
   model?: string;
-}
-
-export interface ArticleGenerationStrategy {
-  readonly name: 'single-pass' | 'map-reduce';
-  generate(input: ArticleWorkflowInput, context: GenerationContext): Promise<GeneratedArticle>;
 }

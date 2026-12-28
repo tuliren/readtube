@@ -87,20 +87,15 @@ export default function ArticleReader({
   const [content, setContent] = useState('');
   const [hasLatex, setHasLatex] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  // Map-reduce progress indicators. Null/0 in single-pass mode.
+  // Null / 0 until the outline is ready, and in cache replays.
   const [sectionsTotal, setSectionsTotal] = useState<number | null>(null);
   const [sectionsReady, setSectionsReady] = useState(0);
-  const [reducing, setReducing] = useState(false);
-  // Reserved for future UI use (showing alongside the video title).
-  const [, setArticleTitle] = useState<string | null>(null);
   // Per-section state used to render section bodies + skeletons in the
-  // gaps while map-reduce is still streaming. Populated by the stream
-  // handler's `onSection` callback. Empty in single-pass mode.
+  // gaps while the article is still streaming. Populated by the stream
+  // handler's `onSection` callback.
   const [sectionStates, setSectionStates] = useState<Record<number, SectionState>>({});
-  const [consolidatedHeadings, setConsolidatedHeadings] = useState<string[] | null>(null);
-  // What the progress box says before sections are planned. Once
-  // map-reduce reports its plan, the box derives writing / reducing
-  // from the section counters instead.
+  // What the progress box says before sections are planned. After that,
+  // the box counts the sections instead.
   const [stage, setStage] = useState<GenerationStage>({ kind: 'starting' });
 
   // Auto-scroll the reader to the bottom while content streams in,
@@ -116,10 +111,7 @@ export default function ArticleReader({
     setErrorMessage(null);
     setSectionsTotal(null);
     setSectionsReady(0);
-    setReducing(false);
-    setArticleTitle(null);
     setSectionStates({});
-    setConsolidatedHeadings(null);
 
     const langFragment = languageQueryFragment(selectedLanguage);
     const url = `${apiBase}/${videoDbId}/article?style=${STYLE}&${langFragment}`;
@@ -158,28 +150,21 @@ export default function ArticleReader({
 
         // Switch into streaming UX. Mirrors handleGenerate's setup so
         // the rendered article markdown grows live as events arrive.
-        // Single-pass and map-reduce are auto-detected by the shared
-        // handler.
         setStatus('streaming');
         setStage({ kind: 'resuming' });
         setContent('');
         setHasLatex(false);
         setSectionsTotal(null);
         setSectionsReady(0);
-        setReducing(false);
         setSectionStates({});
-        setConsolidatedHeadings(null);
 
         const handler = createArticleStreamHandler({
           setContent,
           setHasLatex,
           setSectionsTotal,
           setSectionsReady,
-          setReducing,
-          setArticleTitle,
           onSection: (i, state) => setSectionStates((prev) => ({ ...prev, [i]: state })),
-          setConsolidatedHeadings,
-          onPhase: (phase) => setStage({ kind: phase === 'embedding' ? 'embedding' : 'drafting' }),
+          onGenerating: () => setStage({ kind: 'drafting' }),
         });
         await consumeNdjsonStream(res.body, handler.onEvent);
 
@@ -285,10 +270,7 @@ export default function ArticleReader({
     setErrorMessage(null);
     setSectionsTotal(null);
     setSectionsReady(0);
-    setReducing(false);
-    setArticleTitle(null);
     setSectionStates({});
-    setConsolidatedHeadings(null);
 
     try {
       // Fetch the transcript as its own step so the progress box can
@@ -340,19 +322,14 @@ export default function ArticleReader({
       // deltas.
       setStage({ kind: 'queued' });
 
-      // Parse NDJSON. Single-pass and map-reduce are auto-detected by
-      // the shared handler — see articleStreamHandler.ts for the full
-      // event vocabulary.
+      // See articleStreamHandler.ts for the event vocabulary.
       const handler = createArticleStreamHandler({
         setContent,
         setHasLatex,
         setSectionsTotal,
         setSectionsReady,
-        setReducing,
-        setArticleTitle,
         onSection: (i, state) => setSectionStates((prev) => ({ ...prev, [i]: state })),
-        setConsolidatedHeadings,
-        onPhase: (phase) => setStage({ kind: phase === 'embedding' ? 'embedding' : 'drafting' }),
+        onGenerating: () => setStage({ kind: 'drafting' }),
       });
       await consumeNdjsonStream(res.body, handler.onEvent);
       const finalState = handler.getState();
@@ -500,17 +477,12 @@ export default function ArticleReader({
   const trimmedContent = content.trim();
   const hasExportableContent = trimmedContent.length > 0;
   const isStreaming = status === 'streaming';
-  const isMapReduce = sectionsTotal != null;
-  // The progress box covers the wait before any text. Single-pass
-  // hands over to the live markdown on the first delta; map-reduce
-  // keeps it (with real section counts) below the sections as they
-  // land, since those arrive in whole-section jumps.
-  const showProgressBox = isStreaming && (isMapReduce || trimmedContent.length === 0);
-  const progressStage: GenerationStage = reducing
-    ? { kind: 'reducing' }
-    : sectionsTotal != null
-      ? { kind: 'writing', sectionsReady, sectionsTotal }
-      : stage;
+  // The progress box covers the wait before any text, then stays (with
+  // real section counts) below the sections as they land, since those
+  // arrive in whole-section jumps.
+  const showProgressBox = isStreaming && (sectionsTotal != null || trimmedContent.length === 0);
+  const progressStage: GenerationStage =
+    sectionsTotal != null ? { kind: 'writing', sectionsReady, sectionsTotal } : stage;
 
   return (
     <div ref={followBottomRef}>
@@ -539,19 +511,15 @@ export default function ArticleReader({
         // Skeletons for every planned section would just repeat the
         // box's message; wait for the first real one.
         sectionsReady > 0 && (
-          <StreamingArticleBody
-            sectionsTotal={sectionsTotal}
-            sections={sectionStates}
-            consolidatedHeadings={consolidatedHeadings}
-          />
+          <StreamingArticleBody sectionsTotal={sectionsTotal} sections={sectionStates} />
         )
       ) : (
         <ArticleMarkdown hasLatex={hasLatex} enableHeadingIds>
           {content}
         </ArticleMarkdown>
       )}
-      {/* Below the body so auto-follow keeps it in view as map-reduce
-          sections land above it; before any text the body is empty
+      {/* Below the body so auto-follow keeps it in view as sections
+          land above it; before any text the body is empty
           and it sits right under the toolbar. */}
       {showProgressBox && (
         <div className={sectionsReady > 0 ? 'mt-6' : undefined}>

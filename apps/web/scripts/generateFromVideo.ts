@@ -11,9 +11,7 @@
  *      (`lib/ai/geminiVideo.ts` + `lib/transcripts/transcriptWindows.ts`).
  *      Prints per-window VIDEO-token counts so you can see ingestion.
  *   2. SUMMARY + ARTICLE — generated FROM the transcript text via the AI
- *      Gateway (`DEFAULT_AI_MODEL`), using the production prompts. The
- *      article uses the single-pass prompt regardless of length (the app
- *      switches to map-reduce for long videos; this is a preview).
+ *      Gateway (`DEFAULT_AI_MODEL`), using the production prompts.
  *
  * Requires `GEMINI_API_KEY` (transcript) and `AI_GATEWAY_API_KEY`
  * (summary/article) in `.env.development`.
@@ -26,7 +24,7 @@
  * detected from the transcript.
  */
 import { ArticleStyle } from '@readtube/database';
-import { generateObject, generateText } from 'ai';
+import { generateObject } from 'ai';
 import { program } from 'commander';
 
 import {
@@ -46,7 +44,7 @@ import {
   planTranscriptWindows,
   stitchWindowSegments,
 } from '@/lib/transcripts/transcriptWindows';
-import { buildSinglePassPrompt } from '@/lib/workflows/article/strategies/prompts';
+import { generateArticle } from '@/lib/workflows/article/generateArticle';
 import { buildSummaryPrompt } from '@/lib/workflows/summary/buildPrompt';
 import { SUMMARY_FIELDS } from '@/lib/workflows/summary/promptSections';
 import {
@@ -168,10 +166,9 @@ async function main(): Promise<void> {
   console.log(`\nFULL SUMMARY:\n${summaryObject.full?.content}`);
 
   // --- Article (from the transcript) ---
-  divider('ARTICLE (single-pass)');
-  const article = await generateText({
-    model: DEFAULT_AI_MODEL,
-    prompt: buildSinglePassPrompt({
+  divider('ARTICLE');
+  const article = await generateArticle(
+    {
       transcriptId: '',
       style: ArticleStyle.NARRATIVE,
       language: null,
@@ -179,12 +176,10 @@ async function main(): Promise<void> {
       segments,
       videoTitle: title,
       channelName,
-      durationSeconds,
-    }),
-    maxOutputTokens: TRANSCRIPT_GENERATION_MAX_OUTPUT_TOKENS,
-    abortSignal: AbortSignal.timeout(TRANSCRIPT_GENERATION_TIMEOUT_MS),
-  });
-  console.log(`\n${article.text}`);
+    },
+    { writer: { write: async () => {} } }
+  );
+  console.log(`\n${article.content}`);
 }
 
 main()

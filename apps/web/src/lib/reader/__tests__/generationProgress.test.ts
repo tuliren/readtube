@@ -13,8 +13,6 @@ const EASED_STAGES: GenerationStage[] = [
   { kind: 'queued' },
   { kind: 'resuming' },
   { kind: 'drafting' },
-  { kind: 'embedding' },
-  { kind: 'reducing' },
 ];
 
 describe('stageProgress', () => {

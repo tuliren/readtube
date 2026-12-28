@@ -20,7 +20,6 @@ import {
 import { renderArticleReport } from '@/lib/benchmark/article/report';
 import { toCaptionSegments } from '@/lib/benchmark/article/segments';
 import { ARTICLE_PROMPT_VERSION } from '@/lib/workflows/article/promptVersion';
-import { selectStrategy } from '@/lib/workflows/article/strategies/select';
 
 const testCase: ArticleCase = {
   id: 'case-a',
@@ -66,7 +65,6 @@ function buildRun(overrides: Partial<ArticleRun> = {}): ArticleRun {
     caseId: 'case-a',
     target: null,
     run: 0,
-    strategy: 'single-pass',
     article: 'Text',
     checks: { unattributedFirstPerson: 0.5, lengthRatio: 0.8, words: 8, sections: 2 },
     latencyMs: 2000,
@@ -78,16 +76,8 @@ function buildRun(overrides: Partial<ArticleRun> = {}): ArticleRun {
 describe('committed files', () => {
   const cases = loadArticleCases();
 
-  it('cover one speaker, several speakers, and both generation strategies', () => {
+  it('cover one speaker and several speakers', () => {
     expect(new Set(cases.map(isConversation))).toEqual(new Set([true, false]));
-    const strategies = cases.map(
-      (c) =>
-        selectStrategy({
-          segments: toCaptionSegments(c.transcript, c.durationMinutes),
-          durationSeconds: c.durationMinutes * 60,
-        } as Parameters<typeof selectStrategy>[0]).name
-    );
-    expect(new Set(strategies)).toEqual(new Set(['single-pass', 'map-reduce']));
   });
 
   it.each(cases.filter(isConversation).map((c) => [c.id, c] as const))(

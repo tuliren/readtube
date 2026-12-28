@@ -3,13 +3,11 @@
 import ReactMarkdown from 'react-markdown';
 
 import { buildMarkdownPlugins } from './articleMarkdownPlugins';
-import type { SectionState } from './articleStreamHandler';
+import { type SectionState, sectionMarkdown } from './articleStreamHandler';
 
 interface Props {
   sectionsTotal: number;
   sections: Record<number, SectionState>;
-  /** Reduce-pass headings, when available. Falls back to per-section topics. */
-  consolidatedHeadings: string[] | null;
 }
 
 // Match ArticleMarkdown so the streaming-mode rendering and the final
@@ -41,27 +39,17 @@ function SkeletonParagraph() {
   );
 }
 
-function buildSectionMarkdown(sec: SectionState, heading: string | null): string {
-  const headingPart = heading != null && heading.trim().length > 0 ? `## ${heading}\n\n` : '';
-  return headingPart + sec.body.trim();
-}
-
 /**
- * Per-section rendering used while the map-reduce strategy is still
- * streaming sections. Renders one ReactMarkdown call per arrived section
+ * Per-section rendering used while sections are still streaming.
+ * Renders one ReactMarkdown call per arrived section
  * (so each section's `hasLatex` flag is honoured locally) and collapses
  * each contiguous run of missing sections into a single animated
  * skeleton paragraph.
  *
  * Once the workflow finishes, ArticleReader switches back to the
- * canonical `ArticleMarkdown` render of the assembled `content` so any
- * Jaccard heading dedup applied by the assembler shows through.
+ * canonical `ArticleMarkdown` render of the assembled `content`.
  */
-export default function StreamingArticleBody({
-  sectionsTotal,
-  sections,
-  consolidatedHeadings,
-}: Props) {
+export default function StreamingArticleBody({ sectionsTotal, sections }: Props) {
   const items: React.ReactNode[] = [];
   let inGap = false;
   let gapKey = 0;
@@ -76,15 +64,10 @@ export default function StreamingArticleBody({
       continue;
     }
     inGap = false;
-    const heading =
-      consolidatedHeadings != null && i < consolidatedHeadings.length
-        ? consolidatedHeadings[i]
-        : sec.topic;
-    const markdown = buildSectionMarkdown(sec, heading);
     const { remarkPlugins, rehypePlugins } = buildMarkdownPlugins(sec.hasLatex);
     items.push(
       <ReactMarkdown key={`sec-${i}`} remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins}>
-        {markdown}
+        {sectionMarkdown(sec)}
       </ReactMarkdown>
     );
   }

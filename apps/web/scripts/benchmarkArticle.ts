@@ -34,9 +34,9 @@ import { gradeArticle } from '@/lib/benchmark/article/grade';
 import { type GradedArticle, renderArticleReport } from '@/lib/benchmark/article/report';
 import { toCaptionSegments } from '@/lib/benchmark/article/segments';
 import { JUDGE_MODEL } from '@/lib/benchmark/summary/grade';
+import { generateArticle } from '@/lib/workflows/article/generateArticle';
 import { ARTICLE_PROMPT_VERSION } from '@/lib/workflows/article/promptVersion';
-import { selectStrategy } from '@/lib/workflows/article/strategies/select';
-import type { ArticleWorkflowInput } from '@/lib/workflows/article/strategies/types';
+import type { ArticleWorkflowInput } from '@/lib/workflows/article/types';
 
 import { forEachConcurrently, parseCount, parseList, withRetries } from './lib/benchmarkRunner';
 
@@ -92,7 +92,6 @@ function toWorkflowInput(testCase: ArticleCase, target: string | null): ArticleW
     segments: toCaptionSegments(testCase.transcript, testCase.durationMinutes),
     videoTitle: testCase.title,
     channelName: testCase.channel,
-    durationSeconds: testCase.durationMinutes * 60,
   };
 }
 
@@ -148,32 +147,30 @@ async function main(): Promise<void> {
   console.log(`Prompt ${ARTICLE_PROMPT_VERSION} on ${opts.model}: ${jobs.length} articles`);
 
   const prices = await fetchTokenPrices(opts.model);
-  // The strategies log their section plan, which drowns the report.
+  // Every article logs its plan, which drowns the report.
   console.info = () => {};
   const runs: ArticleRun[] = [];
   const failures: string[] = [];
   await forEachConcurrently(jobs, opts.concurrency, async ({ testCase, target, run }) => {
     const input = toWorkflowInput(testCase, target);
-    const strategy = selectStrategy(input);
     const label = `${testCase.id} ${targetLabel(target)} #${run + 1}`;
     try {
       const { article, latencyMs } = await withRetries(async () => {
         const startedAt = Date.now();
         const context = { writer: { write: async () => {} }, model: opts.model };
-        const article = await strategy.generate(input, context);
+        const article = await generateArticle(input, context);
         return { article, latencyMs: Date.now() - startedAt };
       });
       runs.push({
         caseId: testCase.id,
         target,
         run,
-        strategy: strategy.name,
         article: article.content,
         checks: checkArticle(testCase, target, article.content),
         latencyMs,
         costUsd: costOf(article.usage, prices),
       });
-      console.log(`  ${runs.length} of ${jobs.length}: ${label}, ${strategy.name}`);
+      console.log(`  ${runs.length} of ${jobs.length}: ${label}`);
     } catch (err) {
       failures.push(`${label}: ${err instanceof Error ? err.message : String(err)}`);
     }

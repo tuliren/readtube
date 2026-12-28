@@ -8,7 +8,7 @@ Analysis date: **Aug 23, 2026**; revised **Sep 4, 2026** against E1's final numb
 - The funnel being optimized today is visit → signup → activation; CAC is being measured against an unknown LTV.
 - Key assets already built:
   - Chunked Gemini AI-transcription pipeline for caption-less videos, measured at **~$0.35/video-hour** all-in ($0.30 transcription + ~$0.03 summary; ~$0.12 for a typical 20-minute video). Levers to ~$0.08–0.15 (flex tier, dropping video-frame tokens) are identified but blocked on AI Gateway support, since the pipeline has to call the native Gemini API for clipping.
-  - Summary/article generation (single-pass + map-reduce), multi-language.
+  - Summary/article generation, multi-language.
   - Search infra (tsvector + trigram GIN, plus pgvector embeddings behind the ask-my-inbox RAG chat), public SEO reader pages + sitemap, signup attribution.
   - Source-available (ELv2), self-hostable.
 - Key experiment signal (E1, Google Ads, Aug 16–31, 2026, concluded and killed): $149.72 bought 29 signups at **$5.16 each, 21% activated, 2 readers**. The search-terms report shows ~85% of spend went to the plain query "youtube transcript" through close-variant matching, whichever transcript-flavored keyword was enabled; that traffic converted at 13–15% click→signup, $2.88–6.09 per signup, and produced every activation, read, and generation in the experiment (6/22 activated). True summarizer-intent exact terms have almost no volume (~200 impressions in 16 days across four countries) and activated 0/7. Follow-up: E2 is re-scoped to a transcript-intent probe with a dedicated paste-a-URL landing page (`marketing/diary/202609-google-exp2.md`, pending approval).
