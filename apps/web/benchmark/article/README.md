@@ -51,7 +51,7 @@ Checked by code, on every article:
 | Paragraphs with an "I" that is nobody's | First person outside quotation marks and outside a labelled speaker's turn. High is fine only if the whole article is meant to be in the speaker's own voice |
 | Length against the transcript           | Words in the article per word in the transcript. Not for translations                                                                                        |
 
-Time and cost are reported too. Cost is worked out from token counts and list prices.
+Time, the time until the first section can be read, and cost are reported too. Cost is worked out from token counts and list prices.
 
 Grading is done by a model, and the model behind a session changes over time. Compare versions that were graded together, and never hold a score against one from an earlier report.
 
@@ -67,4 +67,4 @@ Each file in `cases/` is a video with an answer key. `summaryCase` reuses the tr
 - `targets` are the article's languages. `null` is the transcript's own.
 - `attributions` are statements that a reader must be able to credit to the right person. For conversations only.
 
-The set covers conversations (two people with and without speaker marks, and a panel of four), and single speakers (a lecture, a story, an opinion, a review, and a tutorial), in English and Chinese.
+The set covers conversations (two people with and without speaker marks, a long interview, and a panel of four), and single speakers (a lecture, a story, an opinion, a review, and a tutorial), in English and Chinese.

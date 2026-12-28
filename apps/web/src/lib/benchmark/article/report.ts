@@ -61,6 +61,14 @@ const CHECK_ROWS: { label: string; value: (runs: readonly ArticleRun[]) => strin
       ),
   },
   {
+    label: 'Mean time to the first section',
+    value: (runs) =>
+      format(
+        average(runs, (r) => r.firstTextMs ?? null),
+        (v) => `${(v / 1000).toFixed(0)}s`
+      ),
+  },
+  {
     label: 'Mean cost per article',
     value: (runs) =>
       format(

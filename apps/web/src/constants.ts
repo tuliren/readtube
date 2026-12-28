@@ -193,8 +193,8 @@ export const MAX_ARTICLE_CALL_ATTEMPTS = 3;
  */
 export const STREAM_INACTIVITY_TIMEOUT_MS = 90_000;
 
-/** The same for calls that ask for reasoning. Naming the speakers of a
- *  20-minute panel can take well over a minute before the first token. */
+/** The same for calls that ask for reasoning, which can take well over a
+ *  minute before the first token. */
 export const REASONING_INACTIVITY_TIMEOUT_MS = 240_000;
 
 /**
@@ -211,16 +211,36 @@ export const ARTICLE_SECTION_WORDS = 450;
  */
 export const MAX_ARTICLE_SECTIONS = 80;
 
+/**
+ * Transcript words in one part of a long video, about 15 min of speech.
+ * Each part is outlined by its own call, all at the same time.
+ */
+export const ARTICLE_PART_WORDS = 2_500;
+
+/**
+ * Transcript words whose speakers one call names. The call reasons about
+ * every line, so its time grows with this and not with the video.
+ */
+export const SPEAKER_PART_WORDS = 1_000;
+
+/** Most calls that name speakers at once. Beyond ~2.5 h of speech each
+ *  call gets more words instead. */
+export const MAX_SPEAKER_PARTS = 24;
+
+/** Transcript words on either side that a call naming speakers sees. The
+ *  line that gives someone away is often far from the one in doubt. */
+export const SPEAKER_CONTEXT_WORDS = 2_000;
+
 /** Transcript words on either side of a section that its writer sees. */
 export const ARTICLE_CONTEXT_WORDS = 120;
 
 /**
  * Bound on simultaneous in-flight section generations of an
  * article. Higher means faster wall-clock for very long videos but more
- * risk of tripping the gateway's per-minute token quota; 10 keeps a
- * 60-section video to ~6 batches.
+ * risk of tripping the gateway's per-minute token quota; 25 writes a
+ * two-hour video in two or three batches.
  */
-export const MAX_PARALLEL_SECTIONS = 10;
+export const MAX_PARALLEL_SECTIONS = 25;
 
 /**
  * Longest question Ask-my-inbox accepts. The question is embedded and

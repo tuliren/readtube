@@ -52,13 +52,17 @@ const CREEP: Record<Exclude<GenerationStage['kind'], 'writing'>, CreepParams> = 
 /** Share of the remaining distance covered once every section is in. */
 const WRITING_SHARE = 0.85;
 
+/** Before the first section is in there is nothing to count, so the bar
+ *  eases a little way, as in the stages without a signal. */
+const FIRST_SECTION: CreepParams = { share: 0.15, tauMs: 20_000 };
+
 /**
  * Progress (0–PROGRESS_CAP) for a stage that started at `base`
  * percent `elapsedMs` ago. Most stages have no real progress signal,
  * so the bar eases toward a stage-specific ceiling and slows down the
  * longer the stage runs, which reads as "still working" without ever
  * stalling or overshooting. Writing sections has a real signal
- * (sections ready / total) and uses it directly.
+ * (sections ready / total) and uses it once the first ones are in.
  *
  * Callers keep `base` at the value displayed when the stage began, so
  * the bar stays monotonic across stage changes.
@@ -66,16 +70,16 @@ const WRITING_SHARE = 0.85;
 export function stageProgress(base: number, stage: GenerationStage, elapsedMs: number): number {
   const start = clamp(base, 0, PROGRESS_CAP);
   const remaining = PROGRESS_CAP - start;
+  const ease = ({ share, tauMs }: CreepParams) =>
+    start + remaining * share * (1 - Math.exp(-Math.max(elapsedMs, 0) / tauMs));
   if (stage.kind === 'writing') {
     if (stage.sectionsTotal <= 0) {
       return start;
     }
     const fraction = clamp(stage.sectionsReady / stage.sectionsTotal, 0, 1);
-    return start + remaining * WRITING_SHARE * fraction;
+    return Math.max(ease(FIRST_SECTION), start + remaining * WRITING_SHARE * fraction);
   }
-  const { share, tauMs } = CREEP[stage.kind];
-  const eased = 1 - Math.exp(-Math.max(elapsedMs, 0) / tauMs);
-  return start + remaining * share * eased;
+  return ease(CREEP[stage.kind]);
 }
 
 export interface StageCopy {
@@ -120,7 +124,10 @@ export function stageCopy(stage: GenerationStage, subject: GenerationSubject): S
     case 'writing':
       return {
         title: `Writing ${stage.sectionsTotal} ${stage.sectionsTotal === 1 ? 'section' : 'sections'}`,
-        detail: `${stage.sectionsReady} of ${stage.sectionsTotal} ready`,
+        detail:
+          stage.sectionsReady === 0
+            ? 'The first ones will appear here soon. You can leave this page; it keeps running in the background.'
+            : `${stage.sectionsReady} of ${stage.sectionsTotal} ready`,
       };
   }
 }

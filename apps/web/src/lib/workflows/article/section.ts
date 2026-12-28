@@ -22,7 +22,7 @@ const NARRATOR_VOICE = `Voice:
 - Never write "the video", "the transcript", "in this section", or "the speaker" when there is a name.`;
 
 const DIALOGUE_VOICE = `Who says what:
-- A name in front of a line says who speaks from there until the next name. The names were worked out from the whole conversation, so keep them, even when a line would also fit someone else.
+- A name in front of a line says who speaks from there until the next name. The names were worked out with more of the conversation in view, so keep them, even when a line would also fit someone else.
 
 Voice:
 - Write an edited dialogue, the way a magazine prints an interview. Start every turn with the speaker's label in bold and a colon, exactly like **Label:**, and keep their first person, contractions, and way of talking, in clean written sentences.
@@ -58,7 +58,7 @@ export interface SectionPart {
   after: readonly string[];
 }
 
-export const isDialogue = (plan: ArticlePlan): boolean =>
+export const isDialogue = (plan: Pick<ArticlePlan, 'format' | 'speakers'>): boolean =>
   plan.format === 'conversation' && plan.speakers.length > 1;
 
 const TURN = /^\*\*([^*\n]{1,60})[:：]\*\*\s*/;
@@ -82,12 +82,11 @@ export function cleanDialogue(body: string): string {
 }
 
 function describeSpeaker(speaker: ArticlePlan['speakers'][number]): string {
-  const { name, label, pronoun, role, clues } = speaker;
+  const { name, label, pronoun, role } = speaker;
   return [
     `- ${name}: ${role}`,
     `label "${label}"`,
     ...(pronoun === '' ? [] : [`pronoun "${pronoun}"`]),
-    ...(clues === '' ? [] : [`clues: ${clues}`]),
   ].join('; ');
 }
 

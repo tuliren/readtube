@@ -36,7 +36,7 @@ import { toCaptionSegments } from '@/lib/benchmark/article/segments';
 import { JUDGE_MODEL } from '@/lib/benchmark/summary/grade';
 import { generateArticle } from '@/lib/workflows/article/generateArticle';
 import { ARTICLE_PROMPT_VERSION } from '@/lib/workflows/article/promptVersion';
-import type { ArticleWorkflowInput } from '@/lib/workflows/article/types';
+import type { ArticleStreamEvent, ArticleWorkflowInput } from '@/lib/workflows/article/types';
 
 import { forEachConcurrently, parseCount, parseList, withRetries } from './lib/benchmarkRunner';
 
@@ -155,11 +155,16 @@ async function main(): Promise<void> {
     const input = toWorkflowInput(testCase, target);
     const label = `${testCase.id} ${targetLabel(target)} #${run + 1}`;
     try {
-      const { article, latencyMs } = await withRetries(async () => {
+      const { article, latencyMs, firstTextMs } = await withRetries(async () => {
         const startedAt = Date.now();
-        const context = { writer: { write: async () => {} }, model: opts.model };
-        const article = await generateArticle(input, context);
-        return { article, latencyMs: Date.now() - startedAt };
+        let firstTextMs: number | undefined;
+        const write = async (event: ArticleStreamEvent) => {
+          if ('section' in event) {
+            firstTextMs ??= Date.now() - startedAt;
+          }
+        };
+        const article = await generateArticle(input, { writer: { write }, model: opts.model });
+        return { article, latencyMs: Date.now() - startedAt, firstTextMs };
       });
       runs.push({
         caseId: testCase.id,
@@ -168,6 +173,7 @@ async function main(): Promise<void> {
         article: article.content,
         checks: checkArticle(testCase, target, article.content),
         latencyMs,
+        firstTextMs,
         costUsd: costOf(article.usage, prices),
       });
       console.log(`  ${runs.length} of ${jobs.length}: ${label}`);

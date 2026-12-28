@@ -18,6 +18,8 @@ export interface ArticleRun {
   article: string;
   checks: ArticleChecks;
   latencyMs: number;
+  /** Until the first section arrived. Missing in older files. */
+  firstTextMs?: number;
   costUsd: number | null;
 }
 

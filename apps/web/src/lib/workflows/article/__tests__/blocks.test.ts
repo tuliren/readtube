@@ -1,6 +1,12 @@
 import type { TranscriptSegment } from '@/lib/platforms/types';
 
-import { contextAround, toBlocks, toRanges } from '../blocks';
+import {
+  contextAround,
+  splitByWords,
+  toBlocks,
+  toRanges,
+  withoutRepeatedHeadings,
+} from '../blocks';
 
 const segments = (...texts: string[]): TranscriptSegment[] =>
   texts.map((text, i) => ({ startMs: i * 1000, endMs: (i + 1) * 1000, text }));
@@ -63,20 +69,44 @@ describe('toRanges', () => {
   });
 });
 
+describe('splitByWords', () => {
+  const blocks = Array.from({ length: 10 }, () => 'one two');
+
+  it.each([
+    ['keeps a short range whole', { start: 0, end: 10 }, 20, ['0-10']],
+    ['cuts a long range into even pieces', { start: 0, end: 10 }, 8, ['0-4', '4-7', '7-10']],
+    ['stays inside the range', { start: 4, end: 8 }, 4, ['4-6', '6-8']],
+    ['never cuts a block', { start: 0, end: 2 }, 1, ['0-1', '1-2']],
+  ])('%s', (_name, range, maxWords, expected) => {
+    const pieces = splitByWords(blocks, range, maxWords);
+    expect(pieces.map(({ start, end }) => `${start}-${end}`)).toEqual(expected);
+  });
+});
+
+describe('splitByWords with short blocks', () => {
+  it('counts each of them as the given minimum', () => {
+    const pieces = splitByWords(['yes', 'no', 'one two three four'], { start: 0, end: 3 }, 4, 4);
+    expect(pieces).toHaveLength(3);
+  });
+});
+
+describe('withoutRepeatedHeadings', () => {
+  it('keeps the first of several neighbours with the same heading', () => {
+    const sections = ['A', 'A', 'B', 'A'].map((heading, firstBlock) => ({ heading, firstBlock }));
+    expect(withoutRepeatedHeadings(sections).map((s) => s.firstBlock)).toEqual([0, 2, 3]);
+  });
+});
+
 describe('contextAround', () => {
   const blocks = ['a a a', 'b b b', 'c c c', 'd d d', 'e e e'];
 
   it.each([
-    [
-      'enough neighbours on both sides',
-      { start: 2, end: 3 },
-      4,
-      ['a a a', 'b b b'],
-      blocks.slice(3),
-    ],
-    ['only the nearest neighbours', { start: 2, end: 3 }, 2, ['b b b'], ['d d d']],
-    ['nothing beyond the ends', { start: 0, end: 5 }, 4, [], []],
+    ['enough neighbours on both sides', { start: 2, end: 3 }, 4, '0-2', '3-5'],
+    ['only the nearest neighbours', { start: 2, end: 3 }, 2, '1-2', '3-4'],
+    ['nothing beyond the ends', { start: 0, end: 5 }, 4, '0-0', '5-5'],
   ])('gives %s', (_name, range, words, before, after) => {
-    expect(contextAround(blocks, range, words)).toEqual({ before, after });
+    const context = contextAround(blocks, range, words);
+    expect(`${context.before.start}-${context.before.end}`).toBe(before);
+    expect(`${context.after.start}-${context.after.end}`).toBe(after);
   });
 });

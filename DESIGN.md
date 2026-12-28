@@ -285,15 +285,18 @@ The inbox list's own search box (`SearchInput.tsx`, the `q=` inbox query param) 
 An article lets someone read a video in full detail. It is written by a narrator in the third person, so it never slips between "I" and "they". A conversation becomes an edited dialogue instead, with a name on every turn. The steps (`lib/workflows/article/`):
 
 1. **Blocks** (`blocks.ts`). The transcript is cut into numbered sentences, or caption lines when it has no punctuation, so the model can point at a place in it.
-2. **Plan** (`plan.ts`). One call reads the whole transcript and returns the format (conversation, tutorial, review, story, news, explainer), who speaks, how to spell names, the currency if one is named, and the outline: where each section starts, its heading, and a brief for its writer.
-3. **Speakers** (`speakers.ts`, conversations only). Names the speaker of every line. Transcripts have no names, and the line that gives someone away is often far from the one in doubt, so this reads the whole conversation. When sections worked it out by themselves, names were swapped. It is the only step that asks for reasoning, which makes it the slowest one. The lines are therefore split among up to four parallel calls that each see the full transcript. A panel still takes over a minute.
-4. **Sections** (`section.ts`). All sections are written in parallel. Each writer gets the plan, its own part, and a little text on both sides for context. Code adds the headings from the plan and joins the sections. Nothing rewrites the result.
+2. **Overview** (`plan.ts`). The only call that reads the whole transcript, so its answer is kept short: the format (conversation, tutorial, review, story, news, explainer), who speaks, how to spell names, the currency if one is named, and the main parts of the video.
+3. **Outlines** (`plan.ts`). Each part is outlined by its own call: where each section starts, its heading, and a brief for its writer.
+4. **Speakers** (`speakers.ts`, conversations only). Transcripts have no names, and when sections worked them out by themselves, names were swapped. Separate calls name the speaker of every line, each for about 1,000 words with 2,000 on both sides for context, because the line that gives someone away is often far from the one in doubt. They are the only ones that ask for reasoning, which makes them the slowest step.
+5. **Sections** (`section.ts`). Each writer gets the overview, all headings, its own part of the transcript, and a little text on both sides for context. Code adds the headings and joins the sections. Nothing rewrites the result.
+
+Only the overview comes before everything else. Outlines and speakers start together after it, and a section starts as soon as the outline is complete and the names in and around it are known. The amount of text per call is fixed, so a two-hour video needs more calls than a short one, not longer ones.
 
 - The format picks the writing instructions: the dialogue for a conversation with two or more speakers, otherwise the narrator with a few rules for that format.
-- Section starts from the plan are sorted and cleaned up in code, so every part of the transcript is covered exactly once.
+- The starts of parts and sections are sorted and cleaned up in code, so every part of the transcript is covered exactly once.
 - Sections reach the client whole, in the order they finish. There is no word-by-word streaming.
 
-Knobs in `apps/web/src/constants.ts`: `ARTICLE_SECTION_WORDS` (what a section aims for), `MAX_ARTICLE_SECTIONS`, `ARTICLE_CONTEXT_WORDS` (text shown on both sides), `MAX_PARALLEL_SECTIONS`, and `MAX_ARTICLE_CALL_ATTEMPTS` with `STREAM_INACTIVITY_TIMEOUT_MS` (retry and watchdog for each call).
+Knobs in `apps/web/src/constants.ts`: `ARTICLE_PART_WORDS` (what one outline covers), `ARTICLE_SECTION_WORDS` (what a section aims for), `MAX_ARTICLE_SECTIONS`, `ARTICLE_CONTEXT_WORDS` (text shown on both sides), `SPEAKER_PART_WORDS`, `MAX_SPEAKER_PARTS`, and `SPEAKER_CONTEXT_WORDS` (the same for naming speakers), `MAX_PARALLEL_SECTIONS`, and `MAX_ARTICLE_CALL_ATTEMPTS` with `STREAM_INACTIVITY_TIMEOUT_MS` (retry and watchdog for each call).
 
 After a change, run the `benchmark-article` skill and bump `ARTICLE_PROMPT_VERSION`. Existing articles are not regenerated.
 

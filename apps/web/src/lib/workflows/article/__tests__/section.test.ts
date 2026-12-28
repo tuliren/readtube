@@ -6,7 +6,6 @@ const speaker = (label: string) => ({
   label,
   pronoun: '',
   role: 'guest',
-  clues: '',
 });
 
 const plan = (format: ArticlePlan['format'], ...labels: string[]): ArticlePlan => ({
