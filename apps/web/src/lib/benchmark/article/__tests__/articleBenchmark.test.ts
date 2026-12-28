@@ -12,7 +12,11 @@ import {
   loadArticleCases,
   loadBaselineArticles,
 } from '@/lib/benchmark/article/files';
-import { type RawArticleGrade, scoreArticleGrade } from '@/lib/benchmark/article/grade';
+import {
+  type RawArticleGrade,
+  buildArticleJudgePrompt,
+  scoreArticleGrade,
+} from '@/lib/benchmark/article/grade';
 import { renderArticleReport } from '@/lib/benchmark/article/report';
 import { toCaptionSegments } from '@/lib/benchmark/article/segments';
 import { ARTICLE_PROMPT_VERSION } from '@/lib/workflows/article/promptVersion';
@@ -188,6 +192,15 @@ describe('blind grading', () => {
     ['an attribution', { A1: { ...rawGrade, attributions: rawGrade.attributions.slice(1) } }],
   ])('rejects grades that miss %s', (_name, grades) => {
     expect(() => parseArticleGrades(testCase, ['A1'], JSON.stringify(grades))).toThrow('case-a A1');
+  });
+});
+
+describe('buildArticleJudgePrompt', () => {
+  it('gives the judge the video, the answer key, and the article', () => {
+    const prompt = buildArticleJudgePrompt(testCase, 'zh-Hans', 'The article.');
+    expect(prompt).toContain(testCase.transcript);
+    expect(prompt).toContain('Hates boats. Correct person: Ada.');
+    expect(prompt).toContain('(language: zh-Hans)\n\n<article>\nThe article.');
   });
 });
 

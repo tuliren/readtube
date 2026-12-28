@@ -7,7 +7,7 @@ description: Benchmark the ReadTube article prompts, pipeline, and model with Cl
 
 `yarn benchmark:article` writes articles for the fictional videos in
 `apps/web/benchmark/article/cases` and runs the checks that need no judge. You do the
-grading. The articles of all versions are mixed and unlabelled, so you can't tell which
+grading instead of the script's API judge. The articles of all versions are mixed and unlabelled, so you can't tell which
 version wrote which. `apps/web/benchmark/article/README.md` explains the metrics and limits.
 
 Arguments are passed on to the script, for example `--model <slug>` to try a model
@@ -31,11 +31,11 @@ Run commands from the repository root.
    `AI_GATEWAY_API_KEY` in `apps/web/.env.development`:
 
    ```bash
-   yarn benchmark:article <arguments>
+   yarn benchmark:article --graded-runs 0 <arguments>
    ```
 
    Without the key, run the **Benchmark** GitHub Action on the branch with `content`
-   set to `article`, and download its artifact. To compare several candidates, run it
+   set to `article` and `graded_runs` to `0`, and download its artifact. To compare several candidates, run it
    once for each with its own `--label`. Stop if it says the results are not reliable.
 
 3. **Prepare the grading sheets.** One file is compared with the committed baseline;
@@ -88,5 +88,5 @@ Update the baseline only when the user has accepted the new results, in the same
 the change:
 
 ```bash
-yarn benchmark:article --update-baseline
+yarn benchmark:article --graded-runs 0 --update-baseline
 ```

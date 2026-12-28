@@ -17,7 +17,7 @@ Turn YouTube subscriptions into a personal substack. Consume videos efficiently 
 - Never put a specific video ID, URL, title, or any of its content into committed code, comments, tests, or PR/commit descriptions. Debug with such values only in throwaway scratch files or CLI args; use neutral placeholders in anything committed.
 - Any change to a generation prompt or model must run the matching benchmark to prevent significant regressions. Put the results in the PR description. If the change is intentional and the results are acceptable, update the baseline in the same PR.
   - **Summaries**: the summary prompt and schema. Prefer the `benchmark-summary` skill, where Claude (Opus 5.6 or later) is the judge; `yarn benchmark:summary` and the **Benchmark** GitHub Action run it with an API judge instead. See `apps/web/benchmark/summary/README.md`.
-  - **Articles**: the article prompts and schemas, and how long videos are split and put together. Use the `benchmark-article` skill, with the same judge. See `apps/web/benchmark/article/README.md`.
+  - **Articles**: the article prompts and schemas, and how long videos are split and put together. Prefer the `benchmark-article` skill, with the same judge; `yarn benchmark:article` and the Action use the API judge. See `apps/web/benchmark/article/README.md`.
   - **Both**: the shared language rule (`lib/language/prompt.ts`) and `DEFAULT_AI_MODEL`.
 - When writing Prisma `upsert` statement, always ensure the unique fields have the same values in the `where` and `create` options. This enables Prisma to use native Postgres `upsert` statement.
 - When a React component file is long, separate subcomponents into their own component files.

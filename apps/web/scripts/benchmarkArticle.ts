@@ -1,16 +1,17 @@
 /**
  * Generate articles for the fictional transcripts in
- * `benchmark/article/cases` with the production prompts and model, and
- * run the checks that need no judge. Grading is done by Claude, with the
- * `benchmark-article` skill. See `benchmark/article/README.md`.
+ * `benchmark/article/cases` with the production prompts and model, check
+ * them, and have an API judge grade them next to the baseline's articles.
+ * See `benchmark/article/README.md`.
  *
- * Saves every article to `scripts/output/`. Requires
+ * Saves every article and a report to `scripts/output/`. Requires
  * `AI_GATEWAY_API_KEY`; no database access.
  *
  * Usage:
  *   yarn benchmark:article
  *   yarn benchmark:article --model openai/gpt-6-luna --label luna-6
  *   yarn benchmark:article --cases panel-podcast,repair-tutorial
+ *   yarn benchmark:article --graded-runs 0
  *   yarn benchmark:article --update-baseline
  */
 import { ArticleStyle } from '@readtube/database';
@@ -19,6 +20,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'fs';
 import path from 'path';
 
 import { DEFAULT_AI_MODEL } from '@/constants';
+import { blindArticles } from '@/lib/benchmark/article/blind';
 import { type ArticleCase, hashArticleCases, targetLabel } from '@/lib/benchmark/article/cases';
 import { checkArticle } from '@/lib/benchmark/article/checks';
 import {
@@ -28,8 +30,10 @@ import {
   loadArticleCases,
   loadBaselineArticles,
 } from '@/lib/benchmark/article/files';
-import { renderArticleReport } from '@/lib/benchmark/article/report';
+import { gradeArticle } from '@/lib/benchmark/article/grade';
+import { type GradedArticle, renderArticleReport } from '@/lib/benchmark/article/report';
 import { toCaptionSegments } from '@/lib/benchmark/article/segments';
+import { JUDGE_MODEL } from '@/lib/benchmark/summary/grade';
 import { ARTICLE_PROMPT_VERSION } from '@/lib/workflows/article/promptVersion';
 import { selectStrategy } from '@/lib/workflows/article/strategies/select';
 import type { ArticleWorkflowInput } from '@/lib/workflows/article/strategies/types';
@@ -37,7 +41,9 @@ import type { ArticleWorkflowInput } from '@/lib/workflows/article/strategies/ty
 import { forEachConcurrently, parseCount, parseList, withRetries } from './lib/benchmarkRunner';
 
 const OUTPUT_DIR = path.join(__dirname, 'output');
-/** Above this share of failed articles the numbers can't be trusted. */
+const GRADING_TIMEOUT_MS = 300_000;
+const GRADING_CONCURRENCY = 13;
+/** Above this share of failed calls the numbers can't be trusted. */
 const MAX_FAILURE_RATE = 0.05;
 
 interface Options {
@@ -45,6 +51,7 @@ interface Options {
   label?: string;
   cases?: string[];
   runs: number;
+  gradedRuns: number;
   concurrency: number;
   updateBaseline: boolean;
 }
@@ -89,12 +96,43 @@ function toWorkflowInput(testCase: ArticleCase, target: string | null): ArticleW
   };
 }
 
+/** Grade the first `samples` articles per case and language of each side.
+ *  The judge sees one article at a time and never the side's name. */
+async function gradeSides(
+  sides: readonly ArticleRunFile[],
+  cases: readonly ArticleCase[],
+  samples: number
+): Promise<{ graded: GradedArticle[]; failures: string[]; total: number }> {
+  const jobs = cases.flatMap((testCase) =>
+    blindArticles(testCase.id, sides, samples).map((article) => ({ testCase, article }))
+  );
+  const graded: GradedArticle[] = [];
+  const failures: string[] = [];
+  let costUsd = 0;
+  await forEachConcurrently(jobs, GRADING_CONCURRENCY, async ({ testCase, article }) => {
+    const { side, caseId, target } = article;
+    try {
+      const result = await withRetries(() => gradeArticle(testCase, article, GRADING_TIMEOUT_MS));
+      graded.push({ side, caseId, target, grade: result.grade });
+      costUsd += result.costUsd ?? 0;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      failures.push(`${side}, ${caseId} ${targetLabel(target)}: ${message}`);
+    }
+  });
+  if (jobs.length > 0) {
+    console.log(`Graded ${graded.length} of ${jobs.length} articles for $${costUsd.toFixed(2)}`);
+  }
+  return { graded, failures, total: jobs.length };
+}
+
 async function main(): Promise<void> {
   program
     .option('--model <slug>', 'AI Gateway model to benchmark', DEFAULT_AI_MODEL)
     .option('--label <name>', 'name for this version in reports')
     .option('--cases <ids>', 'comma-separated case ids', parseList)
     .option('--runs <n>', 'articles per case and language', parseCount(1), 1)
+    .option('--graded-runs <n>', 'how many of those to grade', parseCount(0), 1)
     .option('--concurrency <n>', 'articles generated at a time', parseCount(1), 6)
     .option('--update-baseline', 'save this run as the new baseline', false)
     .parse();
@@ -160,11 +198,19 @@ async function main(): Promise<void> {
     runs,
   };
   const baseline = loadBaselineArticles();
+  // Articles written from other transcripts can't be compared.
+  const isComparable =
+    baseline != null &&
+    !opts.updateBaseline &&
+    baseline.casesHash === hashArticleCases(loadArticleCases());
+  const sides = isComparable ? [{ ...baseline, label: 'baseline' }, runFile] : [runFile];
+  const grading = await gradeSides(sides, cases, opts.gradedRuns);
   const markdown = renderArticleReport({
-    sides: baseline == null ? [runFile] : [{ ...baseline, label: 'baseline' }, runFile],
+    sides,
     cases,
-    graded: [],
-    judgeModel: null,
+    graded: grading.graded,
+    judgeModel: grading.graded.length === 0 ? null : JUDGE_MODEL,
+    gradingFailures: grading.failures,
   });
   mkdirSync(OUTPUT_DIR, { recursive: true });
   const outputBase = path.join(OUTPUT_DIR, `benchmark-article-${runFile.label}-${Date.now()}`);
@@ -175,8 +221,10 @@ async function main(): Promise<void> {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown);
   }
 
-  if (failures.length > jobs.length * MAX_FAILURE_RATE) {
-    console.error(`\n${failures.length} of ${jobs.length} articles failed; not reliable.`);
+  const failed = failures.length + grading.failures.length;
+  const calls = jobs.length + grading.total;
+  if (failed > calls * MAX_FAILURE_RATE) {
+    console.error(`\n${failed} of ${calls} articles and grades failed; not reliable.`);
     process.exitCode = 1;
     return;
   }
