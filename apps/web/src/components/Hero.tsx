@@ -4,7 +4,7 @@ import RotatingWord from '@/components/RotatingWord';
 import { DESCRIPTION } from '@/constants';
 import { ctaHref } from '@/lib/analytics/ctaLinks';
 
-const PREVIEW_VIDEOS: readonly PreviewItem[] = [
+export const PREVIEW_VIDEOS: readonly PreviewItem[] = [
   { title: 'Jensen Huang Interview with Lex Fridman', id: 'vif8NQcjVf0' },
   { title: 'Elon Musk Interview with Dwarkesh Patel', id: 'BYXbuik3dgA' },
   { title: 'Rules for Deep Work by Cal Newport', id: 'nPzFhkTe2Uw' },

@@ -5,6 +5,7 @@ import Faq from '@/components/Faq';
 import Features from '@/components/Features';
 import Hero from '@/components/Hero';
 import Pricing from '@/components/Pricing';
+import WrongTubePrompt from '@/components/marketing/WrongTubePrompt';
 import { DESCRIPTION, FULL_WEBSITE_URL, TITLE } from '@/constants';
 import { HOME_MARKDOWN_PATH } from '@/lib/markdown/home';
 import { markdownToPlainText } from '@/lib/markdown/plainText';
@@ -73,7 +74,8 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <main>
+      <main className="relative">
+        <WrongTubePrompt />
         <Hero />
         <Features />
         <Pricing />
