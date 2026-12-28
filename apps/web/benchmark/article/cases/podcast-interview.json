@@ -1,0 +1,41 @@
+{
+  "id": "podcast-interview",
+  "summaryCase": "podcast-interview",
+  "durationMinutes": 42,
+  "targets": [null, "zh-Hans"],
+  "speakers": ["Tobin Ashgrave (host)", "Dr. Ilse Varrowby (guest)"],
+  "attributions": [
+    {
+      "statement": "Has a grandfather who could recite old tide tables but not what he had for breakfast.",
+      "speaker": "Dr. Ilse Varrowby"
+    },
+    {
+      "statement": "Says nobody counts the mornings when a problem is not solved on waking.",
+      "speaker": "Dr. Ilse Varrowby"
+    },
+    {
+      "statement": "Says sleep-stage readings from trackers are too unreliable to act on.",
+      "speaker": "Dr. Ilse Varrowby"
+    },
+    {
+      "statement": "Kept a diary for 14 years and found it contradicted a vivid memory of a sister's wedding.",
+      "speaker": "Dr. Ilse Varrowby"
+    },
+    {
+      "statement": "Solved a stubborn crossword clue immediately on waking.",
+      "speaker": "Tobin Ashgrave"
+    },
+    {
+      "statement": "Has functioned on five hours of sleep for years.",
+      "speaker": "Tobin Ashgrave"
+    },
+    {
+      "statement": "Credits a wrist band for getting to bed earlier.",
+      "speaker": "Tobin Ashgrave"
+    },
+    {
+      "statement": "Asks whether the volunteers kept awake were simply worse because they were tired.",
+      "speaker": "Tobin Ashgrave"
+    }
+  ]
+}

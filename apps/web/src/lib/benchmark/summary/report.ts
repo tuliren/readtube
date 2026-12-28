@@ -73,7 +73,7 @@ export function inline(text: string): string {
   return text.replace(/\s+/g, ' ').replace(/\|/g, '\\|').replace(/</g, '&lt;').trim();
 }
 
-function table(header: string[], rows: string[][]): string {
+export function table(header: string[], rows: string[][]): string {
   const line = (cells: string[]) => `| ${cells.join(' | ')} |`;
   return [line(header), line(header.map(() => '---')), ...rows.map(line)].join('\n');
 }
@@ -133,7 +133,7 @@ function renderCases(report: BenchmarkReport): string {
   return `### By case\n\n${table(header, rows)}`;
 }
 
-function renderDetails(title: string, items: string[]): string {
+export function renderDetails(title: string, items: string[]): string {
   if (items.length === 0) {
     return '';
   }

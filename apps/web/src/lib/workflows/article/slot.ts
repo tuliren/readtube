@@ -2,7 +2,7 @@ import type { ArticleStyle, PrismaClient } from '@readtube/database';
 
 import { DEFAULT_AI_MODEL } from '@/constants';
 import { findOrCloneArticle } from '@/lib/language/cache';
-import { ARTICLE_PROMPT_VERSION } from '@/lib/workflows/article/steps';
+import { ARTICLE_PROMPT_VERSION } from '@/lib/workflows/article/promptVersion';
 import type { ArticleWorkflowInput } from '@/lib/workflows/article/strategies/types';
 import {
   type ClaimResult,

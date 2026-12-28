@@ -37,7 +37,7 @@ Options:
 
 The markdown report and every generated summary are written to `scripts/output/`, which git ignores.
 
-On GitHub, run the **Benchmark summaries** action on your branch. The report appears in the job summary, and the generated summaries are attached as an artifact. The action needs the `AI_GATEWAY_API_KEY` repository secret.
+On GitHub, run the **Benchmark** action on your branch. The report appears in the job summary, and the generated summaries are attached as an artifact. The action needs the `AI_GATEWAY_API_KEY` repository secret.
 
 ## What it measures
 

@@ -110,6 +110,7 @@ export const mapReduceStrategy: ArticleGenerationStrategy = {
         async (section) => {
           const result = await streamWithGuards({
             label: `articleWorkflow:map-reduce:section[${section.index}]`,
+            model: context.model,
             prompt: buildSectionPrompt(input, {
               sectionIndex: section.index,
               sectionsTotal: sections.length,
@@ -168,7 +169,8 @@ export const mapReduceStrategy: ArticleGenerationStrategy = {
           index: s.index,
           topic: s.topic,
           brief: firstWords(s.body, 100),
-        }))
+        })),
+        context.model
       );
     } catch (err) {
       console.warn(

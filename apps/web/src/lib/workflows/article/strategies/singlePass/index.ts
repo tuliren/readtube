@@ -61,6 +61,7 @@ export const singlePassStrategy: ArticleGenerationStrategy = {
     try {
       result = await streamWithGuards({
         label: 'articleWorkflow:single-pass',
+        model: context.model,
         prompt: buildSinglePassPrompt(input),
         schema: SINGLE_PASS_SCHEMA,
         // Once *any* delta or hasLatex flag has reached the client, a

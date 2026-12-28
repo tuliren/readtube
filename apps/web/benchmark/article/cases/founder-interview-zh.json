@@ -1,0 +1,131 @@
+{
+  "id": "founder-interview-zh",
+  "kind": "interview",
+  "language": "zh",
+  "title": "从关厂到年赚一千万：三更面创始人纪晚晴，一个只会看账的人",
+  "channel": "慢火谈话",
+  "durationMinutes": 31,
+  "targets": [null, "en"],
+  "speakers": ["老柯 (host)", "纪晚晴 (guest)"],
+  "points": [
+    {
+      "point": "Ji Wanqing named the instant noodle brand Sangeng Noodles (三更面) after eleven earlier names turned out to be already registered.",
+      "core": false
+    },
+    {
+      "point": "Ji trained in accounting and spent five years as an auditor before returning in 2016, after a grandfather's stroke, to close the family's noodle factory in Lanxi, not to take it over.",
+      "core": true
+    },
+    {
+      "point": "The accounts showed that the loss-making factory had one consistently profitable product: broken noodle scraps meant for animal feed, which a late-night food stall owner bought by the ton because they cooked in 40 seconds and held the broth.",
+      "core": true
+    },
+    {
+      "point": "Ji put in 300,000 yuan and signed an 18-month agreement with their mother: if cash flow was not positive by then, the factory would close.",
+      "core": true
+    },
+    {
+      "point": "With 28,000 yuan left and more than 60,000 in wages due, Ji persuaded stall owner Uncle Qiu to prepay half a year's orders in return for a permanent 10% discount, which Qiu still gets with 19 shops.",
+      "core": true
+    },
+    {
+      "point": "Seven or eight investors asked Ji what the moat was; Ji answered that there was none, it was just noodles, and is now glad not to have been funded because the money would have gone into opening shops.",
+      "core": false
+    },
+    {
+      "point": "Host Lao Ke disagrees about physical shops and bets that Ji will open one within three years; Ji bets against it, wanting retail channels but not rent.",
+      "core": true
+    },
+    {
+      "point": "The business turned cash-positive in month 16, earning 4,100 yuan; Ji's mother replied with a single \"oh\" but printed the screenshot and put it by the grandfather's bed.",
+      "core": true
+    },
+    {
+      "point": "In 2019 the first version with chili oil leaked because a sealing machine was set 4 degrees too low; Ji recalled all 6,000 cases (60,000 packs) and lost 420,000 yuan.",
+      "core": true
+    },
+    {
+      "point": "Factory manager Lao Tan wanted to replace only the 7% that leaked, but Ji argued that not knowing which 7% meant making every customer do the inspection.",
+      "core": true
+    },
+    {
+      "point": "A convenience store chain later signed with them because of the recall: its purchasing director's wife had bought a leaking pack. Ji refuses to present this as virtue rewarded.",
+      "core": true
+    },
+    {
+      "point": "Raising the price from 4.9 to 6.5 yuan cut sales about 15% for three months but raised them about 60% over the year, because buyers began comparing it with takeaway food instead of cheap instant noodles.",
+      "core": true
+    },
+    {
+      "point": "Ji credits a colleague, A Yuan, with stopping them from reversing the price rise before a full quarter of data was in.",
+      "core": false
+    },
+    {
+      "point": "Ji denies plans to expand abroad; next year's only project is replacing the 1998 production line in Lanxi for 8.6 million yuan, against last year's profit of 11 million.",
+      "core": true
+    },
+    {
+      "point": "Ji's mother opposes replacing the line, and Ji is persuading her by sending the hours of downtime each week, 31 hours last month.",
+      "core": false
+    },
+    {
+      "point": "Ji tells most people not to go back to a family factory: about 80% should be closed properly with workers paid, and closing is not failure, dragging on is.",
+      "core": true
+    },
+    {
+      "point": "The other 20% should look for their own \"broken noodles\", something sold as scrap that someone keeps coming back for, and set a deadline and accept it.",
+      "core": true
+    },
+    {
+      "point": "Lao Ke thinks 80% is too pessimistic and that at least half of the shops they know could be saved.",
+      "core": false
+    }
+  ],
+  "attributions": [
+    {
+      "statement": "Ate these noodles for a month while editing late at night.",
+      "speaker": "老柯 (host)"
+    },
+    {
+      "statement": "Has a father who fried dough sticks for a living, at a breakfast shop where soy milk was sold at a loss without anyone knowing.",
+      "speaker": "老柯 (host)"
+    },
+    {
+      "statement": "Bets that a physical shop will open within three years.",
+      "speaker": "老柯 (host)"
+    },
+    {
+      "statement": "Released an unedited 90-minute episode that got the best completion rate.",
+      "speaker": "老柯 (host)"
+    },
+    {
+      "statement": "Thinks at least half of struggling shops could be saved.",
+      "speaker": "老柯 (host)"
+    },
+    {
+      "statement": "Signed an 18-month agreement with their mother.",
+      "speaker": "纪晚晴 (guest)"
+    },
+    {
+      "statement": "Wants store shelves but refuses to pay rent for shops.",
+      "speaker": "纪晚晴 (guest)"
+    },
+    {
+      "statement": "Decided to recall every case.",
+      "speaker": "纪晚晴 (guest)"
+    },
+    {
+      "statement": "Says about 80% of family factories should be closed.",
+      "speaker": "纪晚晴 (guest)"
+    },
+    {
+      "statement": "Argued for replacing only the 7% that leaked.",
+      "speaker": "老谭 (factory manager, as told by 纪晚晴)"
+    },
+    {
+      "statement": "Insisted on waiting for a full quarter of data before undoing the price rise.",
+      "speaker": "阿沅 (colleague, as told by 纪晚晴)"
+    }
+  ],
+  "transcript": "哎好 我们开始了啊\n大家好 欢迎收听慢火谈话 我是老柯\n今天来的这位呢 我认识她其实是先认识她的面\n就是我有一阵子剪节目剪到半夜 楼下便利店就只剩一种泡面\n包装是黑的 上面三个字 三更面\n我吃了一个月 后来我就想说这谁做的呀\n然后我就找到了纪晚晴 晚晴你好\n老柯好 大家好 我是纪晚晴 三更面是我做的\n对 你别看这个名字挺文艺 其实当时就是因为注册商标 前面想的十一个名字全被人占了\n十一个全被占了\n全被占了 第十二个是我半夜三点想出来的 就三更面\n那不应该叫五更面吗 三点是四更吧\n哎你是第一个跟我较这个真的 三点确实算四更 但是四更面 你念念 不好听 谐音也不好\n哈哈哈 行行行\n我先说一下我自己的一个偏见啊 我小时候家里是开早点铺的 我爸炸了二十六年油条\n所以我对这种工厂做出来的面 我是天然有点看不上的\n我也是啊 我跟你说我也看不上\n你也看不上\n我家里是做挂面的 我外公那一辈就做 在澜溪镇 一个很小的厂 最多的时候也就四十来个人\n我从小就闻那个面粉味 闻到吐\n所以我大学是死活不肯学食品的 我学的是会计\n会计\n对 然后在一个事务所做了五年审计 专门去查别人家工厂的账\n那后来怎么又回去了\n就是二零一六年 我外公中风了 我妈打电话跟我说 厂子要关 让我回去帮忙把账算清楚 该赔的赔 该还的还\n就是我是回去关厂的 不是回去接班的\n哦 你是回去关厂的\n对 我请了三个礼拜的假 想着三个礼拜够了\n结果我一看那个账 我就发现一个很奇怪的事情 就是这个厂它每年都在亏 但是它有一个产品是一直赚钱的\n什么产品\n就是一种碎面 就挂面切断的时候会有断的 短的 本来是当饲料卖的\n后来有一个做夜宵摊的老板 他每个月来拉两吨 他说这个碎面好 下锅四十秒就熟 而且挂汤\n我就去他那个摊子上吃了一次 我一吃 我说这个东西它不是废料 它是一个产品\n这个有意思 就是你作为一个审计 你是从账上看出来的\n对 我是从账上看出来的 我嘴巴其实很笨的 我到今天都不敢说我会吃 但是账不会骗我\n那我插一句啊 我爸那个早点铺后来关了 就是因为他从来不记账 他一直觉得豆浆赚钱 油条是搭着卖的\n后来我姐帮他算了一次 豆浆每卖一碗亏三分钱\n哈哈 对对对 就是这样的 很多老板是不知道自己靠什么赚钱的\n所以你就没关这个厂\n没关 但是也不是马上就决定的啊 网上有人写我说什么 审计师辞职拯救外公的工厂 没有那么浪漫\n我当时是跟我妈签了一个协议 我说给我十八个月 我自己拿三十万出来 十八个月里面要是现金流转不正 就关\n你跟你妈签协议\n签了 还按了手印\n这个太审计了\n然后前面十四个月都是亏的\n哦\n就是前面十四个月 三十万花掉了二十七万 我每天晚上睡觉前就看一眼那个余额\n最低的时候剩多少\n剩两万八 下个礼拜要发工资 工资要发六万多\n那怎么办\n我就去找那个夜宵摊的老板 他姓邱 我们都叫他邱叔 我说邱叔你能不能先把下半年的货款给我\n他说我为什么要先给你\n我说因为我要是倒了 你就没有碎面了\n他想了大概有一分钟吧 然后他说行 但是你要给我便宜一成 而且以后我什么时候来拉 你什么时候都得有\n所以我们到现在 邱叔还是九折 他现在开了十九家店了 还是九折\n这个我想多问一句 你那个时候有没有想过去融资\n想过 见过 就是我见了大概有七八个投资人\n他们都问我同一个问题 说你这个东西的壁垒是什么\n我说没有壁垒 就是面\n哈哈哈哈\n真的 我就这么说的 然后就没有然后了\n但是我现在回头想 我觉得幸亏没有拿到\n为什么\n因为那个时候如果拿了钱 我肯定会去开线下店 因为所有人都跟我说你要做体验 你要做空间\n那我不同意啊 我觉得这个地方我不同意你\n你说\n我觉得线下店不一定是错的 我就是在便利店里认识你的 如果没有那个货架 我根本不知道三更面\n就是人跟食物之间 我觉得第一次见面还是得在一个真的地方\n但是便利店不是我的店啊 老柯 你说的是渠道 我说的是我自己去租房子 装修 雇人\n渠道我当然要 但是我不要房租\n嗯 好 这个我接受一半\n你接受哪一半\n我接受你不要房租 但是我还是觉得你将来会开一家 我赌你三年之内会开一家店\n那我赌我不会 我们赌什么\n赌一箱面吧\n一箱面我亏了呀 我自己的面\n那赌一箱油条 我让我爸给你炸\n行 三年啊 今天是录音的啊\n好 那我们说回来 十八个月那个协议 最后转正了吗\n第十六个月转正的\n第十六个月 就差两个月\n对 第十六个月转正 赚了四千一百块钱 我把那个数字截图发给我妈 我妈回了我一个字 哦\n哈哈哈 就一个哦\n就一个哦 但是后来我舅舅跟我说 我妈那天晚上把那个截图打印出来 贴在外公床头了\n哇\n对 我外公那个时候已经不太能说话了 但是他认识数字\n嗯 不好意思 我 我缓一下\n没事没事\n这一段我其实很少讲\n好 那我们换一个轻松一点的 说说那个辣油的事故吧 这个是你们公司内部的一个梗是吧\n哎呀 你怎么知道这个\n我做了功课的\n行吧 二零一九年的夏天 我们第一次出带辣油包的版本\n那批货一共是六万箱\n六万箱 不对 六万包 六千箱 不好意思 一箱十包 六千箱 六万包\n好 六千箱\n对 然后那个辣油包 封口机的温度设低了四度 就四度 然后路上一颠 漏了\n我们收到的第一张投诉照片 是一个大学宿舍的床 全是红的 看着像凶案现场\n哈哈哈哈\n我当时头皮都麻了 真的\n那你们怎么处理的\n全部召回 六千箱全部召回 不管漏没漏\n当时我们的厂长 就是跟了我外公三十年的老谭 他不同意 他说抽检下来漏的只有百分之七 你把百分之七的换掉就行了\n这个听起来也合理啊\n听起来是合理的 但是我算的不是这个账 我算的是 你不知道是哪百分之七 你就等于让每一个客人去帮你抽检\n哦 这句话说得好\n所以全部召回 亏了四十二万 那一年等于白干\n老谭气得三天没有跟我讲话\n后来呢\n后来第二年便利店进货 就是你楼下那个连锁 他们的采购总监跟我说 他决定跟我们签 就是因为那次召回 他太太就是买到漏油的那个人\n真的假的 这么巧\n真的 他太太那件睡衣 我们赔了一百八十块钱\n所以一百八十块钱的睡衣换了一个连锁便利店\n可以这么说 但是我不想把它讲成一个好人有好报的故事 因为你召回的时候是不知道的\n你当时就是亏了四十二万 而且很可能什么都不会回来\n对 这个我挺同意的 就是事后讲故事都很顺\n对 事后都很顺\n那老谭现在还在吗\n在 他六十七了 我让他退休他不退 他现在管品控 你知道他现在最严 他比我还严 抽检漏一包他就要停线\n哈哈 反过来了\n反过来了\n那我问一个听众肯定想问的 就是你怎么看现在那些特别便宜的 就两块钱一包的那种 你们是卖六块五吧\n六块五 对\n你觉得你贵吗\n我觉得要看你跟什么比 你跟两块钱的泡面比 我贵 你跟楼下二十八块钱的一碗拉面比 我便宜\n我们一开始的定价是错的 我们一开始定四块九\n为什么是错的\n因为四块九的时候 大家觉得你就是一个贵的泡面 后来涨到六块五 反而卖得更好 因为大家开始拿你跟外卖比\n涨价以后销量涨了多少\n涨价以后头三个月是掉的 掉了百分之十五左右 第四个月开始往回走 一年下来是涨了百分之六十\n哦 所以头三个月你也慌\n我慌啊 我那三个月天天想降回去 是我们那个做渠道的同事 小姑娘 叫阿沅 她拦着我 她说你要降也等一个季度的数据出来再降 你自己是做审计的你不知道吗\n哈哈哈 用你的话来怼你\n对 所以涨价这个事情 功劳是阿沅的 不是我的\n那我说一个我自己的观察啊 我觉得做内容也是一样的 我们这个节目最早的时候我是每期二十分钟 因为别人都跟我说现在的人没有耐心\n后来我有一次懒得剪 放了一个九十分钟的 结果那期的完播率是最高的\n真的啊\n真的 所以我后来就不剪了 我现在就是懒\n那你也是涨价了 你涨的是时间\n哎 对 可以这么说 你这个总结好\n那接下来呢 你们接下来要做什么 听说你们要出海\n没有 这个也是网上乱传的 我们明年没有出海的计划\n我们明年就做一件事情 就是把澜溪镇那条老的生产线换掉 那条线是一九九八年的 比我们有的员工年纪都大\n换一条线要多少钱\n八百六十万\n八百六十万 你们现在一年的利润是\n去年是一千一百万\n所以是把大半年的利润砸进去\n对 我妈说我疯了 我妈原来是最支持我的 这次她反对\n她为什么反对\n她觉得旧的线还能用 她说你外公用了那么多年 她有感情的\n那你怎么说服她\n我还没有说服她 我现在就是每个礼拜把那条线停机的时间发给她 上个月停了三十一个小时\n你又是用数字\n我只会用数字 我说妈 你看 三十一个小时\n她怎么回\n她回了一个 哦\n哈哈哈哈哈 又是哦\n又是哦 但是我知道这个哦是什么意思 她快同意了\n好 最后一个问题 我们每期都问的 如果现在有一个人 家里也有一个小厂 要不要回去接\n我一般是劝人不要回去的\n真的\n真的 我觉得百分之八十的情况应该关掉 就是好好地关掉 把工人的钱结清楚 这个不丢人的\n大家老是把关厂讲成一个失败 我觉得拖着不关才是失败\n那剩下的百分之二十呢\n剩下的百分之二十 你要先去找你自己厂里的那个碎面 就是那个你当废料卖 但是有人每个月都回来买的东西\n找得到你就试 给自己定一个日子 到了日子就要认\n找不到就不要骗自己\n我觉得这个是今天我听到的最实在的一句话 但是我补充一句啊 我觉得百分之八十可能太悲观了 我身边开店的朋友 我看着起码一半是可以救的\n那是因为你朋友都会记账\n哈哈哈 不 他们不会 他们有我姐\n那你姐可以开一个公司\n好的 谢谢晚晴 也谢谢大家听到这里 三更面大家自己去买 我们这期没有收钱啊 真的没有收钱\n对 没有给钱 我就带了一箱面来\n觉得节目还行的 帮我们点个关注 我们下期再见\n再见"
+}

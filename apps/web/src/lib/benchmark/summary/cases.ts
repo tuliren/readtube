@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 import { z } from 'zod';
 
-const answerKeyPointSchema = z.object({
+export const answerKeyPointSchema = z.object({
   point: z.string().min(1),
   /** A reader who missed a core point would not know what the video says. */
   core: z.boolean(),

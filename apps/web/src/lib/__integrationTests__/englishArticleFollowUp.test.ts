@@ -12,10 +12,10 @@ jest.mock('workflow/api', () => ({
   getRun: (runId: string) => mockGetRun(runId),
 }));
 
-// The workflow and its steps pull in the model / embedding stack; this
+// The workflow pulls in the model / embedding stack; this
 // suite only exercises the follow-up control flow.
 jest.mock('@/lib/workflows/article', () => ({ articleWorkflow: 'articleWorkflow' }));
-jest.mock('@/lib/workflows/article/steps', () => ({ ARTICLE_PROMPT_VERSION: 'vtest' }));
+jest.mock('@/lib/workflows/article/promptVersion', () => ({ ARTICLE_PROMPT_VERSION: 'vtest' }));
 
 // franc / iso-639-3 are ESM and ts-jest can't transform them — same
 // stand-in as languageCache.test.ts. Detection only runs for a

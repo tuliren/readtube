@@ -42,11 +42,11 @@ import { buildSummaryPrompt } from '@/lib/workflows/summary/buildPrompt';
 import { isThinSummary } from '@/lib/workflows/summary/fullSummary';
 import { SUMMARY_FIELDS, SUMMARY_PROMPT_VERSION } from '@/lib/workflows/summary/promptSections';
 
+import { forEachConcurrently, parseCount, parseList, withRetries } from './lib/benchmarkRunner';
+
 const OUTPUT_DIR = path.join(__dirname, 'output');
 
 const CALL_TIMEOUT_MS = 180_000;
-const MAX_ATTEMPTS = 3;
-const RETRY_DELAY_MS = 3_000;
 /** Above this share of failed calls the numbers can't be trusted. */
 const MAX_FAILURE_RATE = 0.05;
 
@@ -60,13 +60,6 @@ interface Options {
   updateBaseline: boolean;
 }
 
-function parseList(value: string): string[] {
-  return value
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0);
-}
-
 function parseLanguages(value: string): string[] {
   const languages = Array.from(new Set(parseList(value)));
   const known: string[] = TARGET_LANGUAGES.map((language) => language.code);
@@ -74,43 +67,6 @@ function parseLanguages(value: string): string[] {
     throw new InvalidArgumentError(`Use codes from: ${known.join(', ')}.`);
   }
   return languages;
-}
-
-function parseCount(min: number) {
-  return (value: string): number => {
-    const count = Number(value);
-    if (!Number.isInteger(count) || count < min) {
-      throw new InvalidArgumentError(`Use a whole number, ${min} or more.`);
-    }
-    return count;
-  };
-}
-
-async function withRetries<T>(call: () => Promise<T>): Promise<T> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await call();
-    } catch (err) {
-      if (attempt === MAX_ATTEMPTS) {
-        throw err;
-      }
-      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS * attempt));
-    }
-  }
-}
-
-async function forEachConcurrently<T>(
-  items: readonly T[],
-  concurrency: number,
-  fn: (item: T) => Promise<void>
-): Promise<void> {
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      await fn(items[next++]);
-    }
-  };
-  await Promise.all(Array.from({ length: concurrency }, worker));
 }
 
 interface BenchmarkOutcome {

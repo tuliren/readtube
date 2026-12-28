@@ -1,24 +1,29 @@
-name: Benchmark summaries
+name: Benchmark
 
-run-name: Benchmark summaries (${{ inputs.model || 'default model' }}, ${{ github.ref_name }})
+run-name: Benchmark ${{ inputs.content || 'summary' }} (${{ inputs.model || 'default model' }}, ${{ github.ref_name }})
 
 on:
   workflow_dispatch:
     inputs:
+      content:
+        description: What to benchmark. Articles are generated and checked, not graded.
+        type: choice
+        options: [summary, article]
+        default: summary
       model:
         description: AI Gateway model slug (empty uses DEFAULT_AI_MODEL)
         type: string
         default: ''
       languages:
-        description: Comma-separated target languages
+        description: Comma-separated target languages (summary only)
         type: string
         default: zh-Hans,en
       runs:
-        description: Summaries per case and language
+        description: Summaries or articles per case and language (empty uses 10 or 1)
         type: string
-        default: '10'
+        default: ''
       graded_runs:
-        description: How many of those to grade
+        description: How many of those to grade (summary only)
         type: string
         default: '2'
 
@@ -50,10 +55,13 @@ jobs:
           cache: yarn
       - name: Install dependencies
         run: yarn install --immutable
+      - name: Generate the database client
+        run: yarn workspace @readtube/database db:generate
       - name: Run benchmark
         working-directory: apps/web
         env:
           AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          CONTENT: ${{ inputs.content }}
           MODEL: ${{ inputs.model }}
           LANGUAGES: ${{ inputs.languages }}
           RUNS: ${{ inputs.runs }}
@@ -63,15 +71,21 @@ jobs:
             echo "::error::Add the AI_GATEWAY_API_KEY repository secret to run the benchmark."
             exit 1
           fi
+          if [ "$CONTENT" = article ]; then
+            yarn tsx -r tsconfig-paths/register scripts/benchmarkArticle.ts \
+              ${RUNS:+--runs "$RUNS"} \
+              ${MODEL:+--model "$MODEL"}
+            exit
+          fi
           yarn tsx -r tsconfig-paths/register scripts/benchmarkSummary.ts \
             --languages "$LANGUAGES" \
-            --runs "$RUNS" \
+            --runs "${RUNS:-10}" \
             --graded-runs "$GRADED_RUNS" \
             ${MODEL:+--model "$MODEL"}
-      - name: Upload report and summaries
+      - name: Upload report and generated text
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: benchmark-summary
-          path: apps/web/scripts/output/benchmark-summary-*
+          name: benchmark
+          path: apps/web/scripts/output/benchmark-*
           if-no-files-found: ignore
