@@ -28,7 +28,8 @@ const REASONS = [
   },
   {
     title: 'Done in five minutes',
-    description: 'A 20-minute video becomes a five-minute read. Nobody will think less of you.',
+    description:
+      'A 20-minute video becomes a five-minute read, with a short summary if you’re in a hurry.',
   },
   {
     title: 'A tab you can leave open',
@@ -45,8 +46,8 @@ export default function WrongTubePage() {
         People really do come to this one for the articles.
       </h1>
       <p className="mx-auto mt-8 max-w-2xl text-pretty text-xl tracking-tight text-slate-500 dark:text-slate-400">
-        You may be one letter off, but you could do worse. {TITLE} turns the YouTube channels you
-        follow into summaries and articles. Watch less, read more.
+        You may be one letter off, but you’re welcome to stay. {TITLE} turns the YouTube channels
+        you follow into summaries and articles. Watch less, read more.
       </p>
 
       <div className="mt-12 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">

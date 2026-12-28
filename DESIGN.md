@@ -235,7 +235,7 @@ Tracks where a signed-up user was referred from, modeled on first-touch attribut
 
 ## Wrong-tube page
 
-`/wrong-tube` is a light-hearted page for people who reach ReadTube by mistyping the name of a different "tube" site in Google. Google doesn't pass on search terms, so a typo can't be told apart from someone looking for ReadTube, and the copy has to work for both. Keep it suitable for work and don't name the other site: this is the brand's own domain.
+`/wrong-tube` is a light-hearted page for people who reach ReadTube by mistyping the name of a different "tube" site in Google. Google doesn't pass on search terms, so a typo can't be told apart from someone looking for ReadTube, and the copy has to work for both. Keep it friendly and suitable for work, never tease the reader, and don't name the other site: this is the brand's own domain.
 
 `WrongTubePrompt` puts one line at the top of the homepage that links there. It shows only to signed-out visitors whose referrer is Google Search and who didn't click an ad (`isOrganicGoogleVisit` in `lib/analytics/googleSearch.ts`). The check runs in the browser, so the homepage stays static.
 
