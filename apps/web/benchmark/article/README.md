@@ -6,9 +6,16 @@ Articles fail in ways summaries don't. A long video is written in parts by separ
 
 ## Running it
 
-Run `/benchmark-article` in Claude Code. The skill generates the articles, has Claude (Opus 5.6 or later) grade them blind, mixed with those in `baseline-articles.json`, and reports the comparison.
+There are two ways to run it. They generate the articles the same way and differ in who grades them. Both grade the new articles together with those in `baseline-articles.json`, without telling the judge which is which.
 
-The generation step also runs on its own and prints the checks that need no judge. Locally, with `AI_GATEWAY_API_KEY` in `apps/web/.env.development`:
+|                                               | Judge                                     |
+| --------------------------------------------- | ----------------------------------------- |
+| `/benchmark-article` in Claude Code           | Claude in your session, Opus 5.6 or later |
+| `yarn benchmark:article` or the GitHub Action | `JUDGE_MODEL` through the AI Gateway      |
+
+Prefer the skill when you change a prompt or model. The script needs no one at the keyboard. It has no pass or fail either: read the report, since small differences can be chance.
+
+For the script, put `AI_GATEWAY_API_KEY` in `apps/web/.env.development`:
 
 ```bash
 yarn benchmark:article
@@ -20,13 +27,14 @@ Options:
 - `--label <name>`: name of this version in reports. Default: the prompt version.
 - `--cases <ids>`: run only some cases.
 - `--runs <n>`: articles per case and language. Default 1.
+- `--graded-runs <n>`: how many of those to grade. Default 1. Use 0 to only generate them and run the checks that need no judge, as the skill does.
 - `--update-baseline`: save the articles as the new baseline.
 
-Everything is written to `scripts/output/`, which git ignores. On GitHub, run the **Benchmark** action on your branch with `content` set to `article`; the articles are attached as an artifact.
+Everything is written to `scripts/output/`, which git ignores. On GitHub, run the **Benchmark** action on your branch. It runs the summary benchmark in parallel, unless `content` is set to `article`. The report appears in the job summary, and the articles are attached as the `benchmark-article` artifact.
 
 ## What it measures
 
-Graded blind by Claude, on one article per case and language:
+Graded blind, on one article per case and language:
 
 | Metric                                  | Meaning                                                                                                                                                      |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |

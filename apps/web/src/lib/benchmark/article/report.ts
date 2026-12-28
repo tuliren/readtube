@@ -17,6 +17,8 @@ export interface ArticleReport {
   /** Empty when only the automatic checks ran. */
   graded: readonly GradedArticle[];
   judgeModel: string | null;
+  /** Articles the API judge failed to grade. */
+  gradingFailures?: readonly string[];
 }
 
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
@@ -212,6 +214,7 @@ export function renderArticleReport(report: ArticleReport): string {
       'Failed generations',
       report.sides.flatMap((s) => s.failures.map((f) => `**${s.label}** ${inline(f)}`))
     ),
+    renderDetails('Failed grades', (report.gradingFailures ?? []).map(inline)),
   ];
   return `${sections.filter((section) => section !== '').join('\n\n')}\n`;
 }

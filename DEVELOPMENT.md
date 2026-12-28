@@ -131,7 +131,7 @@ yarn benchmark:summary
 
 In Claude Code, prefer the `/benchmark-summary` skill, which has Claude grade the summaries instead of an API judge. It also runs as the **Benchmark** GitHub Action, which needs the `AI_GATEWAY_API_KEY` repository secret. See [apps/web/benchmark/summary/README.md](apps/web/benchmark/summary/README.md).
 
-The article benchmark writes articles for fictional videos and looks at coverage, errors, who is credited with what, and how the article reads. Use the `/benchmark-article` skill. `yarn benchmark:article` and the same GitHub Action, with `content` set to `article`, generate the articles without grading them. See [apps/web/benchmark/article/README.md](apps/web/benchmark/article/README.md).
+The article benchmark writes articles for fictional videos and looks at coverage, errors, who is credited with what, and how the article reads. Prefer the `/benchmark-article` skill here too; `yarn benchmark:article` and the same GitHub Action use the API judge. By default, the Action runs both benchmarks in parallel; `content` picks one. See [apps/web/benchmark/article/README.md](apps/web/benchmark/article/README.md).
 
 ## Scripts
 

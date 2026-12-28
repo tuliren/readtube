@@ -1,15 +1,15 @@
 name: Benchmark
 
-run-name: Benchmark ${{ inputs.content || 'summary' }} (${{ inputs.model || 'default model' }}, ${{ github.ref_name }})
+run-name: Benchmark ${{ inputs.content }} (${{ inputs.model || 'default model' }}, ${{ github.ref_name }})
 
 on:
   workflow_dispatch:
     inputs:
       content:
-        description: What to benchmark. Articles are generated and checked, not graded.
+        description: What to benchmark. Both run in parallel.
         type: choice
-        options: [summary, article]
-        default: summary
+        options: [summary and article, summary, article]
+        default: summary and article
       model:
         description: AI Gateway model slug (empty uses DEFAULT_AI_MODEL)
         type: string
@@ -23,9 +23,9 @@ on:
         type: string
         default: ''
       graded_runs:
-        description: How many of those to grade (summary only)
+        description: How many of those to grade (empty uses 2 or 1)
         type: string
-        default: '2'
+        default: ''
 
 permissions:
   contents: read
@@ -40,8 +40,14 @@ env:
 
 jobs:
   benchmark:
+    name: ${{ matrix.content }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      # One failing benchmark must not cancel the other.
+      fail-fast: false
+      matrix:
+        content: ${{ fromJSON(inputs.content == 'summary and article' && '["summary", "article"]' || format('["{0}"]', inputs.content)) }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -61,7 +67,7 @@ jobs:
         working-directory: apps/web
         env:
           AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
-          CONTENT: ${{ inputs.content }}
+          CONTENT: ${{ matrix.content }}
           MODEL: ${{ inputs.model }}
           LANGUAGES: ${{ inputs.languages }}
           RUNS: ${{ inputs.runs }}
@@ -74,18 +80,19 @@ jobs:
           if [ "$CONTENT" = article ]; then
             yarn tsx -r tsconfig-paths/register scripts/benchmarkArticle.ts \
               ${RUNS:+--runs "$RUNS"} \
+              ${GRADED_RUNS:+--graded-runs "$GRADED_RUNS"} \
               ${MODEL:+--model "$MODEL"}
             exit
           fi
           yarn tsx -r tsconfig-paths/register scripts/benchmarkSummary.ts \
             --languages "$LANGUAGES" \
             --runs "${RUNS:-10}" \
-            --graded-runs "$GRADED_RUNS" \
+            --graded-runs "${GRADED_RUNS:-2}" \
             ${MODEL:+--model "$MODEL"}
       - name: Upload report and generated text
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: benchmark
+          name: benchmark-${{ matrix.content }}
           path: apps/web/scripts/output/benchmark-*
           if-no-files-found: ignore
