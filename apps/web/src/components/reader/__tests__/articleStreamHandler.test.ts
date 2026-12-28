@@ -7,6 +7,7 @@ function setup(events: unknown[]) {
     setSectionsTotal: jest.fn(),
     setSectionsReady: jest.fn(),
     onSection: jest.fn(),
+    setPreview: jest.fn(),
     onGenerating: jest.fn(),
   };
   const handler = createArticleStreamHandler(setters);
@@ -50,6 +51,33 @@ describe('createArticleStreamHandler', () => {
     expect(setters.setSectionsReady).toHaveBeenLastCalledWith(2);
     expect(setters.setHasLatex).not.toHaveBeenCalled();
     expect(handler.getState().content).toBe('## Topic 0\n\nBody 0\n\n## Topic 2\n\nBody 2');
+  });
+
+  it('keeps the latest overview, and adds the outline to it', () => {
+    const about = (text: string) => ({ overview: { about: text, speakers: [] } });
+    const { setters, handler } = setup([
+      about('A talk'),
+      about('A talk on tides'),
+      { phase: 'planning', sectionsTotal: 2, headings: ['One', 'Two'] },
+    ]);
+    expect(setters.setPreview.mock.calls.map(([preview]) => preview)).toEqual([
+      { ...about('A talk'), headings: [] },
+      { ...about('A talk on tides'), headings: [] },
+      { ...about('A talk on tides'), headings: ['One', 'Two'] },
+    ]);
+    expect(handler.getState().content).toBe('');
+  });
+
+  it('shows a section while it is written, and counts it once it is finished', () => {
+    const { setters, handler } = setup([
+      { phase: 'planning', sectionsTotal: 2, headings: ['Topic 0', 'Topic 1'] },
+      { ...section(0), body: 'Bo', isPartial: true },
+    ]);
+    expect(handler.getState().content).toBe('## Topic 0\n\nBo');
+    expect(setters.setSectionsReady).toHaveBeenLastCalledWith(0);
+    handler.onEvent(section(0));
+    expect(handler.getState().content).toBe('## Topic 0\n\nBody 0');
+    expect(setters.setSectionsReady).toHaveBeenLastCalledWith(1);
   });
 
   it('replaces the sections with the assembled article', () => {

@@ -1,12 +1,18 @@
+import type { ArticleOverviewPreview } from '@/lib/workflows/article/types';
+
 /**
  * Event handler for the NDJSON wire protocol that carries article
  * generation:
  *
  *   - `{ phase: 'generating' }` once the workflow's generation step
  *     starts
- *   - `{ phase: 'planning', sectionsTotal }` once the outline is ready
+ *   - `{ overview }` with what is known about the video so far; each
+ *     one replaces the one before
+ *   - `{ phase: 'planning', sectionsTotal, headings }` once the outline
+ *     is ready
  *   - `{ section, topic, body, hasLatex }` per section, in the order
- *     they finish
+ *     they finish. With `isPartial`, the section is still being written
+ *     and is sent again with more text
  *   - `{ delta }` with the whole article, then `{ hasLatex }`
  *   - `{ type: 'done' }` or `{ error }`
  *
@@ -20,6 +26,14 @@ export interface SectionState {
   hasLatex: boolean;
 }
 
+/** What the reader can look at before there is any text. */
+export interface ArticlePreviewState {
+  overview: ArticleOverviewPreview | null;
+  headings: string[];
+}
+
+export const EMPTY_PREVIEW: ArticlePreviewState = { overview: null, headings: [] };
+
 export interface ArticleStreamSetters {
   setContent: (s: string) => void;
   setHasLatex: (b: boolean) => void;
@@ -28,6 +42,7 @@ export interface ArticleStreamSetters {
   /** Lets the UI render sections as they arrive, with skeletons in the
    *  gaps, instead of waiting for the whole article. */
   onSection: (index: number, state: SectionState) => void;
+  setPreview: (preview: ArticlePreviewState) => void;
   /** The generation step began. It carries no content, and drives the
    *  progress box shown before any text. */
   onGenerating: () => void;
@@ -45,13 +60,20 @@ export function sectionMarkdown({ topic, body }: SectionState): string {
 export function createArticleStreamHandler(setters: ArticleStreamSetters): ArticleStreamHandler {
   let content = '';
   let isPlanned = false;
+  let preview = EMPTY_PREVIEW;
   const sections = new Map<number, SectionState>();
+  const finished = new Set<number>();
   let sawDone = false;
   let error: string | null = null;
 
   const updateContent = (next: string) => {
     content = next;
     setters.setContent(next);
+  };
+
+  const updatePreview = (next: Partial<ArticlePreviewState>) => {
+    preview = { ...preview, ...next };
+    setters.setPreview(preview);
   };
 
   const onEvent: ArticleStreamHandler['onEvent'] = (raw) => {
@@ -67,6 +89,12 @@ export function createArticleStreamHandler(setters: ArticleStreamSetters): Artic
       isPlanned = true;
       setters.setSectionsTotal(e.sectionsTotal);
       setters.setSectionsReady(0);
+      if (Array.isArray(e.headings)) {
+        updatePreview({ headings: e.headings as string[] });
+      }
+    }
+    if (typeof e.overview === 'object' && e.overview !== null) {
+      updatePreview({ overview: e.overview as ArticleOverviewPreview });
     }
 
     if (
@@ -76,7 +104,10 @@ export function createArticleStreamHandler(setters: ArticleStreamSetters): Artic
     ) {
       const section = { topic: e.topic, body: e.body, hasLatex: e.hasLatex === true };
       sections.set(e.section, section);
-      setters.setSectionsReady(sections.size);
+      if (e.isPartial !== true) {
+        finished.add(e.section);
+        setters.setSectionsReady(finished.size);
+      }
       setters.onSection(e.section, section);
       updateContent(
         Array.from(sections.entries())

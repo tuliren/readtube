@@ -18,6 +18,7 @@ import { useFollowBottom } from '@/lib/reader/useFollowBottom';
 import { isDevelopment } from '@/lib/vercelEnv';
 
 import ArticleMarkdown from './ArticleMarkdown';
+import ArticlePreview from './ArticlePreview';
 import ExportMarkdownButtons from './ExportMarkdownButtons';
 import FloatingToc from './FloatingToc';
 import GenerationProgressBox from './GenerationProgressBox';
@@ -26,7 +27,12 @@ import RegenerateButton from './RegenerateButton';
 import StreamingArticleBody from './StreamingArticleBody';
 import TranscriptFallbackStep from './TranscriptFallbackStep';
 import type { TranscriptStatus } from './VideoReader';
-import { type SectionState, createArticleStreamHandler } from './articleStreamHandler';
+import {
+  type ArticlePreviewState,
+  EMPTY_PREVIEW,
+  type SectionState,
+  createArticleStreamHandler,
+} from './articleStreamHandler';
 
 interface Props {
   videoDbId: string;
@@ -94,6 +100,8 @@ export default function ArticleReader({
   // gaps while the article is still streaming. Populated by the stream
   // handler's `onSection` callback.
   const [sectionStates, setSectionStates] = useState<Record<number, SectionState>>({});
+  // Shown below the progress box until the first text arrives.
+  const [preview, setPreview] = useState<ArticlePreviewState>(EMPTY_PREVIEW);
   // What the progress box says before sections are planned. After that,
   // the box counts the sections instead.
   const [stage, setStage] = useState<GenerationStage>({ kind: 'starting' });
@@ -112,6 +120,7 @@ export default function ArticleReader({
     setSectionsTotal(null);
     setSectionsReady(0);
     setSectionStates({});
+    setPreview(EMPTY_PREVIEW);
 
     const langFragment = languageQueryFragment(selectedLanguage);
     const url = `${apiBase}/${videoDbId}/article?style=${STYLE}&${langFragment}`;
@@ -157,6 +166,7 @@ export default function ArticleReader({
         setSectionsTotal(null);
         setSectionsReady(0);
         setSectionStates({});
+        setPreview(EMPTY_PREVIEW);
 
         const handler = createArticleStreamHandler({
           setContent,
@@ -164,6 +174,7 @@ export default function ArticleReader({
           setSectionsTotal,
           setSectionsReady,
           onSection: (i, state) => setSectionStates((prev) => ({ ...prev, [i]: state })),
+          setPreview,
           onGenerating: () => setStage({ kind: 'drafting' }),
         });
         await consumeNdjsonStream(res.body, handler.onEvent);
@@ -271,6 +282,7 @@ export default function ArticleReader({
     setSectionsTotal(null);
     setSectionsReady(0);
     setSectionStates({});
+    setPreview(EMPTY_PREVIEW);
 
     try {
       // Fetch the transcript as its own step so the progress box can
@@ -329,6 +341,7 @@ export default function ArticleReader({
         setSectionsTotal,
         setSectionsReady,
         onSection: (i, state) => setSectionStates((prev) => ({ ...prev, [i]: state })),
+        setPreview,
         onGenerating: () => setStage({ kind: 'drafting' }),
       });
       await consumeNdjsonStream(res.body, handler.onEvent);
@@ -475,12 +488,12 @@ export default function ArticleReader({
   const showRegenerate = isDevelopment() && !publicMode;
 
   const trimmedContent = content.trim();
-  const hasExportableContent = trimmedContent.length > 0;
+  const hasText = trimmedContent.length > 0;
   const isStreaming = status === 'streaming';
   // The progress box covers the wait before any text, then stays (with
   // real section counts) below the sections as they land, since those
   // arrive in whole-section jumps.
-  const showProgressBox = isStreaming && (sectionsTotal != null || trimmedContent.length === 0);
+  const showProgressBox = isStreaming && (sectionsTotal != null || !hasText);
   const progressStage: GenerationStage =
     sectionsTotal != null ? { kind: 'writing', sectionsReady, sectionsTotal } : stage;
 
@@ -504,15 +517,13 @@ export default function ArticleReader({
         <ExportMarkdownButtons
           getContent={() => trimmedContent}
           filename={`${videoTitle}-article`}
-          disabled={!hasExportableContent || isStreaming}
+          disabled={!hasText || isStreaming}
         />
       </div>
       {isStreaming && sectionsTotal != null ? (
         // Skeletons for every planned section would just repeat the
         // box's message; wait for the first real one.
-        sectionsReady > 0 && (
-          <StreamingArticleBody sectionsTotal={sectionsTotal} sections={sectionStates} />
-        )
+        hasText && <StreamingArticleBody sectionsTotal={sectionsTotal} sections={sectionStates} />
       ) : (
         <ArticleMarkdown hasLatex={hasLatex} enableHeadingIds>
           {content}
@@ -522,10 +533,11 @@ export default function ArticleReader({
           land above it; before any text the body is empty
           and it sits right under the toolbar. */}
       {showProgressBox && (
-        <div className={sectionsReady > 0 ? 'mt-6' : undefined}>
+        <div className={hasText ? 'mt-6' : undefined}>
           <GenerationProgressBox stage={progressStage} subject="article" />
         </div>
       )}
+      {isStreaming && !hasText && <ArticlePreview {...preview} />}
       {isStreaming && !showProgressBox && (
         <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-blue-500" />

@@ -126,7 +126,7 @@ export function stageCopy(stage: GenerationStage, subject: GenerationSubject): S
         title: `Writing ${stage.sectionsTotal} ${stage.sectionsTotal === 1 ? 'section' : 'sections'}`,
         detail:
           stage.sectionsReady === 0
-            ? 'The first ones will appear here soon. You can leave this page; it keeps running in the background.'
+            ? 'The text will appear here soon. You can leave this page; it keeps running in the background.'
             : `${stage.sectionsReady} of ${stage.sectionsTotal} ready`,
       };
   }

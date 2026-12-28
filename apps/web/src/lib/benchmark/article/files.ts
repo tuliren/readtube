@@ -18,7 +18,9 @@ export interface ArticleRun {
   article: string;
   checks: ArticleChecks;
   latencyMs: number;
-  /** Until the first section arrived. Missing in older files. */
+  /** Until the reader saw what the video is about. Missing in older files. */
+  overviewMs?: number;
+  /** Until the text of the article began to arrive. Missing in older files. */
   firstTextMs?: number;
   costUsd: number | null;
 }

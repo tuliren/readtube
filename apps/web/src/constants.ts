@@ -212,10 +212,14 @@ export const ARTICLE_SECTION_WORDS = 450;
 export const MAX_ARTICLE_SECTIONS = 80;
 
 /**
- * Transcript words in one part of a long video, about 15 min of speech.
+ * Transcript words in one part of a long video, about 20 min of speech.
  * Each part is outlined by its own call, all at the same time.
  */
-export const ARTICLE_PART_WORDS = 2_500;
+export const ARTICLE_PART_WORDS = 3_000;
+
+/** Transcript words on either side that a call outlining a part sees, so
+ *  it can tell where a topic at the edge begins and ends. */
+export const OUTLINE_CONTEXT_WORDS = 1_000;
 
 /**
  * Transcript words whose speakers one call names. The call reasons about

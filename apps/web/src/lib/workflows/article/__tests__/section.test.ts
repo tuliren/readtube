@@ -1,5 +1,5 @@
 import type { ArticlePlan } from '../plan';
-import { buildSectionPrompt, cleanDialogue, isDialogue } from '../section';
+import { buildSectionPrompt, cleanBody, cleanDialogue, isDialogue } from '../section';
 
 const speaker = (label: string) => ({
   name: `${label} Example`,
@@ -9,6 +9,7 @@ const speaker = (label: string) => ({
 });
 
 const plan = (format: ArticlePlan['format'], ...labels: string[]): ArticlePlan => ({
+  about: '',
   format,
   speakers: labels.map(speaker),
   names: [],
@@ -51,6 +52,18 @@ describe('cleanDialogue', () => {
     ['keeps bold text', 'It is **big:** very.', 'It is **big:** very.'],
   ])('%s', (_name, body, expected) => {
     expect(cleanDialogue(body)).toBe(expected);
+  });
+});
+
+describe('cleanBody', () => {
+  const dialogue = plan('conversation', 'Ann', 'Ben');
+  it.each([
+    ['a label that has just begun', dialogue, '**Ann:** Hi.\n\n**Be', '**Ann:** Hi.'],
+    ['a label with half of its end', dialogue, '**Ann:** Hi.\n\n**Ben:*', '**Ann:** Hi.'],
+    ['nothing in a finished turn', dialogue, '**Ann:** Hi.', '**Ann:** Hi.'],
+    ['nothing outside a dialogue', plan('explainer', 'Ann'), 'So.\n\n**Be', 'So.\n\n**Be'],
+  ])('leaves out %s', (_name, given, body, expected) => {
+    expect(cleanBody(given, body)).toBe(expected);
   });
 });
 

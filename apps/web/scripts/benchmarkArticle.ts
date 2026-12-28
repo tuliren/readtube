@@ -155,16 +155,20 @@ async function main(): Promise<void> {
     const input = toWorkflowInput(testCase, target);
     const label = `${testCase.id} ${targetLabel(target)} #${run + 1}`;
     try {
-      const { article, latencyMs, firstTextMs } = await withRetries(async () => {
+      const { article, latencyMs, overviewMs, firstTextMs } = await withRetries(async () => {
         const startedAt = Date.now();
+        let overviewMs: number | undefined;
         let firstTextMs: number | undefined;
         const write = async (event: ArticleStreamEvent) => {
+          if ('overview' in event && event.overview.about !== '') {
+            overviewMs ??= Date.now() - startedAt;
+          }
           if ('section' in event) {
             firstTextMs ??= Date.now() - startedAt;
           }
         };
         const article = await generateArticle(input, { writer: { write }, model: opts.model });
-        return { article, latencyMs: Date.now() - startedAt, firstTextMs };
+        return { article, latencyMs: Date.now() - startedAt, overviewMs, firstTextMs };
       });
       runs.push({
         caseId: testCase.id,
@@ -173,6 +177,7 @@ async function main(): Promise<void> {
         article: article.content,
         checks: checkArticle(testCase, target, article.content),
         latencyMs,
+        overviewMs,
         firstTextMs,
         costUsd: costOf(article.usage, prices),
       });

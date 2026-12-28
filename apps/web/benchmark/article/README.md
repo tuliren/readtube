@@ -51,7 +51,7 @@ Checked by code, on every article:
 | Paragraphs with an "I" that is nobody's | First person outside quotation marks and outside a labelled speaker's turn. High is fine only if the whole article is meant to be in the speaker's own voice |
 | Length against the transcript           | Words in the article per word in the transcript. Not for translations                                                                                        |
 
-Time, the time until the first section can be read, and cost are reported too. Cost is worked out from token counts and list prices.
+Time, the time until the overview and the first text of the article can be read, and cost are reported too. Cost is worked out from token counts and list prices.
 
 Grading is done by a model, and the model behind a session changes over time. Compare versions that were graded together, and never hold a score against one from an earlier report.
 

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { normalizeLlmJsonEscapes } from '@/lib/ai/normalizeJsonEscapes';
 import { buildLanguageRule } from '@/lib/language/prompt';
 
 import type { ArticleFormat, ArticlePlan } from './plan';
@@ -81,6 +82,15 @@ export function cleanDialogue(body: string): string {
   return paragraphs.join('\n\n');
 }
 
+/** A label that is still being written, with its bold not closed yet. */
+const OPEN_LABEL = /(^|\n)\*\*[^*\n]*\*?$/;
+
+/** The body as a section shows it, finished or still being written. */
+export function cleanBody(plan: Pick<ArticlePlan, 'format' | 'speakers'>, body: string): string {
+  const text = normalizeLlmJsonEscapes(body);
+  return isDialogue(plan) ? cleanDialogue(text.replace(OPEN_LABEL, '')) : text.trim();
+}
+
 function describeSpeaker(speaker: ArticlePlan['speakers'][number]): string {
   const { name, label, pronoun, role } = speaker;
   return [
@@ -122,7 +132,8 @@ Detail:
 - This is not a summary. Keep every idea, reason, example, story, number, name, caveat, and disagreement in your part of the transcript. Someone who reads the article should not miss anything by not watching.
 - Leave out only what carries no content: filler, false starts, repetition, greetings, goodbyes, sponsor messages, requests to like or subscribe, remarks about recording or captions, sound notes such as [laughter], and asides that have nothing to do with the topic. Leave out jokes and callbacks that depend on something you left out, too, and say who a person is when they first come up. Don't mention that you left something out, not even a sponsor by name.
 - When a speaker corrects a slip, give only the corrected version.
-- Don't add anything that isn't in the transcript: no facts, no reading of what a remark means, and no lesson at the end of a paragraph.
+- Your brief says what to look for, but only your part of the transcript says what happened. If the brief mentions something that isn't in your part, leave it out.
+- Don't add anything that isn't in the transcript: no facts, nothing a speaker didn't say, no reading of what a remark means, and no lesson at the end of a paragraph.
 - Write years, prices, measurements, percentages, and numbers of 10 or more in digits, and smaller counts in words: "three cats", "85 seats".
 
 ${formatInstructions(plan)}

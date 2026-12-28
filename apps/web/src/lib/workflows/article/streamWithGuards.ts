@@ -1,4 +1,4 @@
-import { Output, streamText } from 'ai';
+import { type DeepPartial, Output, parsePartialJson, streamText } from 'ai';
 import type { z } from 'zod';
 
 import {
@@ -7,6 +7,9 @@ import {
   REASONING_INACTIVITY_TIMEOUT_MS,
   STREAM_INACTIVITY_TIMEOUT_MS,
 } from '@/constants';
+
+/** Every partial answer is a write to the client's stream. */
+const PARTIAL_INTERVAL_MS = 400;
 
 export interface StreamWithGuardsArgs<TSchema extends z.ZodTypeAny> {
   prompt: string;
@@ -17,6 +20,9 @@ export interface StreamWithGuardsArgs<TSchema extends z.ZodTypeAny> {
   model?: string;
   /** Default: whatever the provider uses. */
   reasoning?: Parameters<typeof streamText>[0]['reasoning'];
+  /** Gets the answer so far while it is being written. A retry starts
+   *  over. */
+  onPartial?: (partial: DeepPartial<z.infer<TSchema>>) => Promise<void>;
 }
 
 /**
@@ -32,6 +38,7 @@ export async function streamWithGuards<TSchema extends z.ZodTypeAny>({
   label,
   model = DEFAULT_AI_MODEL,
   reasoning,
+  onPartial,
 }: StreamWithGuardsArgs<TSchema>): Promise<{ output: z.infer<TSchema>; usage: unknown }> {
   // A model that reasons first sends nothing while it does.
   const timeoutMs =
@@ -53,9 +60,22 @@ export async function streamWithGuards<TSchema extends z.ZodTypeAny>({
           streamError = error;
         },
       });
-      for await (const _part of result.stream) {
+      let text = '';
+      let lastPartialAt = Date.now();
+      for await (const part of result.stream) {
         clearTimeout(timer);
         timer = setTimeout(abort, timeoutMs);
+        if (onPartial == null || part.type !== 'text-delta') {
+          continue;
+        }
+        text += part.text;
+        if (Date.now() - lastPartialAt >= PARTIAL_INTERVAL_MS) {
+          const { value } = await parsePartialJson(text);
+          if (value != null) {
+            await onPartial(value as DeepPartial<z.infer<TSchema>>);
+          }
+          lastPartialAt = Date.now();
+        }
       }
       return { output: (await result.output) as z.infer<TSchema>, usage: await result.usage };
     } catch (err) {

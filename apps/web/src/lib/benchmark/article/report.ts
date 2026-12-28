@@ -60,14 +60,19 @@ const CHECK_ROWS: { label: string; value: (runs: readonly ArticleRun[]) => strin
         (v) => `${(v / 1000).toFixed(0)}s`
       ),
   },
-  {
-    label: 'Mean time to the first section',
-    value: (runs) =>
+  ...(
+    [
+      ['Mean time to the overview', (r) => r.overviewMs],
+      ['Mean time to the first text', (r) => r.firstTextMs],
+    ] satisfies [string, (run: ArticleRun) => number | undefined][]
+  ).map(([label, ms]) => ({
+    label,
+    value: (runs: readonly ArticleRun[]) =>
       format(
-        average(runs, (r) => r.firstTextMs ?? null),
+        average(runs, (r) => ms(r) ?? null),
         (v) => `${(v / 1000).toFixed(0)}s`
       ),
-  },
+  })),
   {
     label: 'Mean cost per article',
     value: (runs) =>
