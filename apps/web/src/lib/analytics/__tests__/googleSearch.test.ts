@@ -1,4 +1,4 @@
-import { isGoogleSearchReferrer, isOrganicGoogleVisit } from '@/lib/analytics/googleSearch';
+import { isGoogleHomepageLanding, isGoogleSearchReferrer } from '@/lib/analytics/googleSearch';
 
 describe('isGoogleSearchReferrer', () => {
   it.each([
@@ -9,7 +9,6 @@ describe('isGoogleSearchReferrer', () => {
     'https://www.google.co.uk/',
     'https://www.google.com.hk/',
     'https://www.google.cat/',
-    'android-app://com.google.android.googlequicksearchbox/',
   ])('accepts %s', (referrer) => {
     expect(isGoogleSearchReferrer(referrer)).toBe(true);
   });
@@ -19,28 +18,30 @@ describe('isGoogleSearchReferrer', () => {
     ['a malformed referrer', 'google'],
     ['Google sign-in', 'https://accounts.google.com/'],
     ['Gmail', 'https://mail.google.com/'],
-    ['Gmail on Android', 'android-app://com.google.android.gm/'],
+    [
+      'the Google app, which also has Discover',
+      'android-app://com.google.android.googlequicksearchbox/',
+    ],
     ['another search engine', 'https://www.bing.com/'],
     ['a lookalike suffix', 'https://www.google.com.example.org/'],
     ['a lookalike prefix', 'https://notgoogle.com/'],
-    ['the app package as a website', 'https://com.google.android.googlequicksearchbox/'],
   ])('rejects %s', (_name, referrer) => {
     expect(isGoogleSearchReferrer(referrer)).toBe(false);
   });
 });
 
-describe('isOrganicGoogleVisit', () => {
+describe('isGoogleHomepageLanding', () => {
+  const HOME = 'https://www.example.com/';
   const GOOGLE = 'https://www.google.com/';
 
   it.each([
-    ['a plain result click', '', GOOGLE, true],
-    ['unrelated query params', '?srsltid=abc', GOOGLE, true],
-    ['an auto-tagged ad click', '?gclid=abc', GOOGLE, false],
-    ['an iOS ad click', '?gbraid=abc', GOOGLE, false],
-    ['a UTM-tagged ad click', '?utm_source=google&utm_medium=cpc', GOOGLE, false],
-    ['a visit from elsewhere', '', 'https://example.com/', false],
-    ['a direct visit', '', '', false],
-  ])('classifies %s', (_name, search, referrer, expected) => {
-    expect(isOrganicGoogleVisit(search, referrer)).toBe(expected);
+    ['a homepage result', HOME, GOOGLE, true],
+    ['a result for another page', `${HOME}p/videos/abc`, GOOGLE, false],
+    ['an auto-tagged ad click', `${HOME}?gclid=abc`, GOOGLE, false],
+    ['a UTM-tagged link', `${HOME}?utm_source=google`, GOOGLE, false],
+    ['a visit from elsewhere', HOME, 'https://example.org/', false],
+    ['a direct visit', HOME, '', false],
+  ])('classifies %s', (_name, landingUrl, referrer, expected) => {
+    expect(isGoogleHomepageLanding(landingUrl, referrer)).toBe(expected);
   });
 });

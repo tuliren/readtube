@@ -127,10 +127,34 @@ export function extractUtmParams(url: URL, documentReferrer?: string): UtmParams
   return params;
 }
 
+let firstVisit: boolean | undefined;
+
+/**
+ * True when this browser had no attribution data before the current page
+ * load, i.e. it hasn't been on the site before. Every visit stores a landing
+ * page, and a sign-up leaves the handled flag. The answer is taken once,
+ * before `storeUtmParams` writes, and holds until the page is reloaded.
+ * False when storage is unavailable, since a past visit can't be ruled out.
+ */
+export function isFirstVisit(): boolean {
+  if (firstVisit == null) {
+    try {
+      firstVisit =
+        localStorage.getItem(UTM_KEY) == null &&
+        localStorage.getItem(ATTRIBUTION_HANDLED_KEY) == null;
+    } catch {
+      firstVisit = false;
+    }
+  }
+  return firstVisit;
+}
+
 export function storeUtmParams(params: UtmParams): void {
   if (typeof window === 'undefined' || Object.keys(params).length === 0) {
     return;
   }
+  // Take the answer before the write below changes it.
+  isFirstVisit();
 
   try {
     const existingParams = getStoredUtmParams();

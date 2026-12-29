@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 
-import { Button } from '@/components/Button';
 import { PREVIEW_VIDEOS } from '@/components/Hero';
 import PreviewDropdown from '@/components/PreviewDropdown';
 import { CampaignMarker } from '@/components/analytics/CampaignMarker';
+import WrongTubeSignUpButton from '@/components/marketing/WrongTubeSignUpButton';
 import { TITLE } from '@/constants';
-import { ctaHref } from '@/lib/analytics/ctaLinks';
 import { WRONG_TUBE_CAMPAIGN, WRONG_TUBE_PATH } from '@/lib/marketing/wrongTube';
 import { pageSocialMetadata } from '@/lib/seo/openGraph';
 
@@ -51,13 +50,7 @@ export default function WrongTubePage() {
       </p>
 
       <div className="mt-12 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
-        <Button
-          href={ctaHref('/sign-up', { source: 'wrong_tube', content: 'start_reading' })}
-          variant="solid"
-          color="slate"
-        >
-          Start reading instead
-        </Button>
+        <WrongTubeSignUpButton />
         <PreviewDropdown items={PREVIEW_VIDEOS} />
       </div>
       <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">Free during the beta.</p>
