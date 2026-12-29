@@ -27,10 +27,10 @@ export const SECTION_BODIES: Record<SummaryField, string> = {
 - The rest: the most important supporting context and arguments.
 - Big picture only — leave out specific examples, numbers, and step-by-step details.
 - Plain prose. No headings, no lists, no preamble.`,
-  full: `FULL SUMMARY — everything the video has to say, retold for someone who won't watch it. A reader who finishes it knows each key point the video makes and what backs it up.
+  full: `FULL SUMMARY — the key points the video makes, each with its support. A reader who finishes it knows what the video says without watching it.
 - Start by finding every key point in the transcript, from beginning to end. As many as the video actually has: fold minor points into the key point they support, but never leave out something the video spends real time on.
-- Give each key point its support: one or two sentences with the most valuable material the video attaches to it, whatever form it takes — reasoning, an example, data, a story, a demonstration, a caveat, a consequence, advice. Choose the one piece that best makes the point clear or convincing; do not list the others.
-- Write paragraphs by default. A paragraph takes the two or three key points that belong together and connects them, so the reader sees how one leads to, explains, qualifies, or contradicts the next. It reads like a good magazine article, not like bullet points with the bullets removed: vary how sentences open, and don't make every one a standalone claim.
+- State each key point, then support it in one sentence, or two if it needs them, with the most valuable material the video attaches to it, whatever form it takes — reasoning, an example, data, a story, a demonstration, a caveat, a consequence, advice. Choose the one piece that best makes the point clear or convincing; do not list the others, and leave out names, numbers, and scenes the point works without.
+- Write paragraphs by default. A paragraph is three to five sentences. It takes the two or three key points that belong together and connects them, so the reader sees how one leads to, explains, qualifies, or contradicts the next. It reads like a good magazine article, not like bullet points with the bullets removed: vary how sentences open, and don't make every one a standalone claim.
 - Use a list only for a part of the video that is a list itself.
 - Every sentence must tell the reader something new. Do not restate the point, explain what an example shows, or add a closing remark about its significance.
 - When several points make the same claim about different cases (age groups, products, examples), write one point that covers them.
