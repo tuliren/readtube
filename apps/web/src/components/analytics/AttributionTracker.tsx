@@ -17,6 +17,7 @@ import {
   getStoredUtmParams,
   setAttributionHandledUser,
 } from '@/lib/analytics/utmParams';
+import { trackWrongTubeSignup } from '@/lib/analytics/wrongTubeEvents';
 
 function markHandled(userId: string): void {
   setAttributionHandledUser(userId);
@@ -41,6 +42,7 @@ async function submitAttribution(utmParams: UtmParams, userId: string): Promise<
       source: deriveAttributionSource(utmParams),
       landing_page: utmParams.landing_page ?? 'unknown',
     });
+    trackWrongTubeSignup(utmParams);
     trackGoogleAdsSignupConversion();
   }
 

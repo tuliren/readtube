@@ -29,6 +29,7 @@ const PUBLIC_ROUTE_SEGMENTS = [
   'sign-in',
   'sign-up',
   'terms',
+  'wrong-tube',
 ];
 
 /**
