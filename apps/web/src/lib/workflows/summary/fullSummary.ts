@@ -97,21 +97,69 @@ function foldForMatch(text: string): string {
     .replace(/[A-Z]/g, (letter) => letter.toLowerCase());
 }
 
-/** Bold the first occurrence of each highlight. One that the text
- *  doesn't contain, or that overlaps an earlier one, is ignored. */
+/** Any run of text up to punctuation that ends a clause. A comma or
+ *  period inside a number doesn't. */
+const CLAUSE = /(?:[^，。；：！？,.;:!?]|[,.;:!?](?=\S))+/g;
+/** Share of a highlight's word pairs (character pairs in Chinese) that a
+ *  clause must contain. Lower, and clauses with another point match. */
+const MIN_CLAUSE_MATCH = 0.3;
+/** Longer clauses are most of a sentence, too much to bold. */
+const MAX_CLAUSE_LENGTH = { unspaced: 32, spaced: 110 };
+
+function bigrams(text: string): string[] {
+  const units = UNSPACED_SCRIPT.test(text)
+    ? text.replace(/\s+/g, '').split('')
+    : (text.match(/[^\s"',.;:!?()]+/g) ?? []);
+  return units.slice(1).map((unit, index) => `${units[index]} ${unit}`);
+}
+
+interface Span {
+  start: number;
+  end: number;
+}
+
+/** The clause that shares the most with a highlight, if it shares enough. */
+function findClosestClause(folded: string, phrase: string): Span | null {
+  const wanted = bigrams(phrase);
+  const maxLength = MAX_CLAUSE_LENGTH[UNSPACED_SCRIPT.test(phrase) ? 'unspaced' : 'spaced'];
+  let best: Span | null = null;
+  let bestScore = MIN_CLAUSE_MATCH;
+  CLAUSE.lastIndex = 0;
+  for (let match = CLAUSE.exec(folded); match != null; match = CLAUSE.exec(folded)) {
+    const clause = match[0].trim();
+    const start = match.index + match[0].indexOf(clause);
+    const found = new Set(bigrams(clause));
+    const score = wanted.filter((pair) => found.has(pair)).length / wanted.length;
+    if (clause.length <= maxLength && score > bestScore) {
+      best = { start, end: start + clause.length };
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/** Where a highlight is in the text. The model is told to copy it, but
+ *  often tightens the wording, mostly in Chinese. */
+function findHighlight(folded: string, highlight: string): Span | null {
+  // End punctuation stays outside the bold.
+  const phrase = foldForMatch(toSingleParagraph(stripBold(highlight))).replace(
+    /[\s.,;:!?。，、；：！？]+$/,
+    ''
+  );
+  if (phrase.length === 0) {
+    return null;
+  }
+  const start = folded.indexOf(phrase);
+  return start >= 0 ? { start, end: start + phrase.length } : findClosestClause(folded, phrase);
+}
+
+/** Bold each highlight where it first occurs in the text. One that isn't
+ *  there, or that overlaps an earlier one, is ignored. */
 function boldHighlights(text: string, highlights: FullSummaryBlock['highlights']): string {
   const folded = foldForMatch(text);
   const spans = (highlights ?? [])
-    .map((highlight) => {
-      // End punctuation stays outside the bold.
-      const phrase = toSingleParagraph(stripBold(highlight ?? '')).replace(
-        /[\s.,;:!?。，、；：！？]+$/,
-        ''
-      );
-      const start = phrase.length > 0 ? folded.indexOf(foldForMatch(phrase)) : -1;
-      return { start, end: start + phrase.length };
-    })
-    .filter(({ start }) => start >= 0)
+    .map((highlight) => findHighlight(folded, highlight ?? ''))
+    .filter((span): span is Span => span != null)
     .sort((a, b) => a.start - b.start);
   let bolded = '';
   let position = 0;

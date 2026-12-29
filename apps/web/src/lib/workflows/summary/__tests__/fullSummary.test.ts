@@ -48,6 +48,18 @@ describe('renderFullSummary', () => {
       expected: '**The owner’s first shop** was small.',
     },
     {
+      name: 'bolds the closest clause when a highlight rewords the text',
+      blocks: [
+        paragraph(
+          'He tried it, but a big launch does not prove that people want it, he says.',
+          'a launch does not prove that people want it'
+        ),
+        paragraph('他试过，但大规模发布并不能证明用户真的需要它，他说。', '发布不能证明用户需要它'),
+      ],
+      expected:
+        'He tried it, **but a big launch does not prove that people want it**, he says.\n\n他试过，**但大规模发布并不能证明用户真的需要它**，他说。',
+    },
+    {
       name: 'ignores a highlight the text lacks or that overlaps another',
       blocks: [paragraph('Shops start small.', 'grow fast', 'Shops start', 'start small')],
       expected: '**Shops start** small.',
