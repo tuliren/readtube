@@ -1,4 +1,8 @@
-import { type FullSummaryOutput, renderFullSummary } from '@/lib/workflows/summary/fullSummary';
+import {
+  type FullSummaryOutput,
+  buildFullSummarySchema,
+  renderFullSummary,
+} from '@/lib/workflows/summary/fullSummary';
 import { readSummaryOutput, toSummaryObject } from '@/lib/workflows/summary/schema';
 
 const ITEMS = [
@@ -11,7 +15,7 @@ const list = (items: { point: string; support?: string }[], text = '') => ({
   text,
   items,
 });
-const paragraph = (text: string) => ({ kind: 'paragraph', text, items: [] });
+const paragraph = (text: string) => ({ kind: 'paragraph', text });
 
 describe('renderFullSummary', () => {
   it.each<{ name: string; blocks: FullSummaryOutput['blocks']; expected: string }>([
@@ -61,6 +65,17 @@ describe('renderFullSummary', () => {
     { name: 'renders nothing before the first block', blocks: undefined, expected: '' },
   ])('$name', ({ blocks, expected }) => {
     expect(renderFullSummary({ blocks })).toBe(expected);
+  });
+});
+
+describe('buildFullSummarySchema', () => {
+  it.each([
+    { name: 'accepts a paragraph', block: paragraph('Text.'), valid: true },
+    { name: 'accepts a list with items', block: list(ITEMS, 'Two lessons:'), valid: true },
+    { name: 'rejects a list without items', block: list([], 'Two lessons:'), valid: false },
+  ])('$name', ({ block, valid }) => {
+    const schema = buildFullSummarySchema('');
+    expect(schema.safeParse({ blocks: [block], hasLatex: false }).success).toBe(valid);
   });
 });
 

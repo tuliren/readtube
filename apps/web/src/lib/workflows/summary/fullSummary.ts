@@ -10,37 +10,39 @@ import { FULL_FORMAT_RULE, SECTION_BODIES } from '@/lib/workflows/summary/prompt
  * Japanese it stopped after the first key point in about 1 of 20 runs.
  * Rendering in code also keeps the numbering consistent.
  *
+ * Paragraphs and lists have separate shapes, so a list can't come back
+ * without items. With one shape for both, about 2% of summaries had a
+ * sentence announcing a list and nothing under it.
+ *
  * Property order matters: `kind` comes before the text it formats so a
  * block can be rendered while it is still streaming in.
  */
 export function buildFullSummarySchema(hasLatexDescription: string) {
-  return z.object({
-    blocks: z
+  const paragraph = z.object({
+    kind: z.literal('paragraph').describe(FULL_FORMAT_RULE),
+    text: z.string().describe('The whole paragraph, as connected prose.'),
+  });
+  const list = z.object({
+    kind: z.literal('list').describe(FULL_FORMAT_RULE),
+    text: z.string().describe('One sentence that says what the list is.'),
+    items: z
       .array(
         z.object({
-          kind: z.enum(['paragraph', 'list']).describe(FULL_FORMAT_RULE),
-          text: z
+          point: z
+            .string()
+            .describe('The item, stated in one plain sentence without any formatting.'),
+          support: z
             .string()
             .describe(
-              'For a paragraph: the whole paragraph, as connected prose. For a list: one sentence that says what the list is.'
+              'One or two sentences with the most valuable material the video attaches to this item. Continues from the point sentence without repeating it.'
             ),
-          items: z
-            .array(
-              z.object({
-                point: z
-                  .string()
-                  .describe('The item, stated in one plain sentence without any formatting.'),
-                support: z
-                  .string()
-                  .describe(
-                    'One or two sentences with the most valuable material the video attaches to this item. Continues from the point sentence without repeating it.'
-                  ),
-              })
-            )
-            .describe('For a list: its items. For a paragraph: an empty array.'),
         })
       )
-      .describe(SECTION_BODIES.full),
+      .min(1)
+      .describe('Every item of the list.'),
+  });
+  return z.object({
+    blocks: z.array(z.union([paragraph, list])).describe(SECTION_BODIES.full),
     hasLatex: z.boolean().describe(hasLatexDescription),
   });
 }

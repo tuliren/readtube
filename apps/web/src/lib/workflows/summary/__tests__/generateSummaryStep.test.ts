@@ -45,7 +45,6 @@ function output(pointCount: number): SummaryOutput {
       blocks: Array.from({ length: pointCount }, (_, i) => ({
         kind: 'paragraph',
         text: `Point ${i + 1}. With its support.`,
-        items: [],
       })),
       hasLatex: false,
     },
