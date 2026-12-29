@@ -84,7 +84,7 @@ Owner asked about richer ad formats and Google's conversion-tracking nag; approv
   - 1 structured snippet: Service catalog — Video Summaries, Full Articles, Subscription Inbox, Search & Notes, Multi-Language.
   - Sitelinks and callouts went **Eligible within minutes**; the structured snippet was still Pending at session end. The campaign-level final-URL suffix (`utm_term={keyword}`) applies to sitelink clicks, so attribution holds.
 - **Image assets: not available on this account.** No "Image" type exists in the asset menus, and the RSA editor's "More asset types" (8 total) has no Images either — Google gates image assets on account eligibility and simply hides the option. Prepared 1200×628 and 1200×1200 crops from the `/producthunt` gallery anyway (hero card + clean inbox-UI square); revisit if the option appears. Business name/logo (replacing the generic globe icon in ads) needs account-level advertiser verification — owner's call, low priority for a $150 probe.
-- Housekeeping: the Google Ads account under this login is named "Marauder Bot" (the other product); the ReadTube campaign lives inside it as planned. The ads account is reachable via the owner's liren@starfish.sh Google session, not tuliren@gmail.com.
+- Housekeeping: the Google Ads account under this login is named "Marauder Bot" (the other product); the ReadTube campaign lives inside it as planned. The ads account is reachable via the owner's work Google account, not the personal one.
 
 ### 2026-08-20 — first scheduled review: iterate
 
