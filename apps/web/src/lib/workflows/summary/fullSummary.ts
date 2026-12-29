@@ -18,20 +18,35 @@ import {
  * without items. With one shape for both, about 2% of summaries had a
  * sentence announcing a list and nothing under it.
  *
- * A paragraph names its highlights as data for the same reason: asked
- * to bold phrases inside the text, the model skipped many paragraphs.
+ * A paragraph is cut at its highlights, the phrases shown in bold, so
+ * none can come back without one. Asked to bold phrases inside the
+ * text, the model skipped some paragraphs and bolded whole sentences;
+ * asked to name them separately, it rarely repeated the exact words.
  *
- * Property order matters: `kind` and `highlights` come before the text
- * they format so a block can be rendered while it is still streaming in.
+ * Property order matters: `kind` comes before the text it formats, and
+ * the pieces of a paragraph come in reading order, so a block can be
+ * rendered while it is still streaming in.
  */
 export function buildFullSummarySchema(hasLatexDescription: string) {
   const paragraph = z.object({
     kind: z.literal('paragraph').describe(FULL_FORMAT_RULE),
-    highlights: z.array(z.string()).min(1).describe(HIGHLIGHT_RULE),
-    text: z
+    segments: z
+      .array(
+        z.object({
+          text: z
+            .string()
+            .describe(
+              'The paragraph up to the highlight. Usually ends in the middle of a sentence. Empty only if the paragraph opens with the highlight.'
+            ),
+          highlight: z.string().describe(HIGHLIGHT_RULE),
+        })
+      )
+      .min(1)
+      .describe('One segment, or two if the paragraph makes two main points.'),
+    rest: z
       .string()
       .describe(
-        'The whole paragraph, as connected prose without any formatting. Contains every highlight word for word.'
+        'The paragraph after the last highlight, starting with the rest of its sentence. Reading the segments and this in order gives one connected paragraph.'
       ),
   });
   const list = z.object({
@@ -67,7 +82,10 @@ export interface FullSummaryOutput {
 
 export interface FullSummaryBlock {
   kind?: string;
-  highlights?: readonly (string | undefined)[];
+  /** Paragraphs only. */
+  segments?: readonly ({ text?: string; highlight?: string } | undefined)[];
+  rest?: string;
+  /** Lists only. */
   text?: string;
   items?: readonly ({ point?: string; support?: string } | undefined)[];
 }
@@ -81,58 +99,56 @@ function toSingleParagraph(text: string): string {
   return text.trim().replace(/\s*\n\s*/g, ' ');
 }
 
-/** Text that carries no bold of its own. A trailing `*` may be half of
- *  a marker that is still streaming in. */
-function toPlainText(text: string): string {
-  return toSingleParagraph(text.replaceAll('**', '').replace(/\*$/, ''));
+/** Text without bold of its own. A trailing `*` may be half of a marker
+ *  that is still streaming in. */
+function stripBold(text: string): string {
+  return text.replaceAll('**', '').replace(/\*$/, '');
 }
 
-/** The highlights as they appear inside the text: no punctuation at the
- *  end, and none that is part of another one. */
-function cleanHighlights(highlights: FullSummaryBlock['highlights']): string[] {
-  const cleaned = (highlights ?? [])
-    .map((highlight) => toPlainText(highlight ?? '').replace(/[\s.,;:!?。，、；：！？]+$/, ''))
-    .filter((highlight) => highlight.length > 0);
-  return Array.from(new Set(cleaned)).filter(
-    (highlight, _, all) => !all.some((other) => other !== highlight && other.includes(highlight))
+/** Whether two pieces of a sentence need the space the model left out
+ *  between them: not before punctuation, nor in scripts without spaces. */
+function needsSpace(before: string, after: string): boolean {
+  return (
+    /[^\s([{$"“'‘/—-]$/.test(before) &&
+    /^[^\s.,;:!?)\]}%"”'’/—-]/.test(after) &&
+    !UNSPACED_SCRIPT.test(before.slice(-1)) &&
+    !UNSPACED_SCRIPT.test(after[0])
   );
 }
 
-/** Where the end of the text may be the beginning of a phrase. */
-function findPartialMatch(text: string, phrases: readonly string[]): number {
-  for (let start = 0; start < text.length; start++) {
-    const tail = text.slice(start);
-    if (phrases.some((phrase) => phrase.startsWith(tail))) {
-      return start;
-    }
-  }
-  return text.length;
-}
-
 /**
- * Bold the first occurrence of each highlight in a paragraph. While the
- * text is still streaming in, words that may turn out to be a highlight
- * are held back until that is settled. A highlight the text doesn't
- * contain is ignored.
+ * Put a paragraph back together with its highlights in bold. A
+ * highlight is held back until the piece after it begins, because only
+ * then is it known to be complete.
  */
-function renderParagraph({ text, highlights }: FullSummaryBlock, finished: boolean): string {
-  let rest = toPlainText(text ?? '');
-  let pending = cleanHighlights(highlights);
-  let rendered = '';
-  for (;;) {
-    const next = pending
-      .map((phrase) => ({ phrase, start: rest.indexOf(phrase) }))
-      .filter(({ start }) => start >= 0)
-      .sort((a, b) => a.start - b.start)[0];
-    if (next == null) {
-      break;
+function renderParagraph({ segments = [], rest }: FullSummaryBlock): string {
+  const pieces: { text: string; bold?: boolean }[] = [];
+  segments.forEach((segment, index) => {
+    pieces.push({ text: stripBold(segment?.text ?? '') });
+    if (index < segments.length - 1 || rest != null) {
+      // Spaces and end punctuation stay outside the bold.
+      const [, open, phrase, close] =
+        stripBold(segment?.highlight ?? '').match(/^(\s*)([\s\S]*?)([\s.,;:!?。，、；：！？]*)$/) ??
+        [];
+      pieces.push({ text: open ?? '' }, { text: phrase ?? '', bold: true }, { text: close ?? '' });
     }
-    const { phrase, start } = next;
-    rendered += `${rest.slice(0, start)}**${phrase}**`;
-    rest = rest.slice(start + phrase.length);
-    pending = pending.filter((other) => other !== phrase);
+  });
+  pieces.push({ text: stripBold(rest ?? '') });
+
+  let paragraph = '';
+  let previous: (typeof pieces)[number] = { text: '' };
+  for (const piece of pieces) {
+    if (piece.text.length === 0) {
+      continue;
+    }
+    const bold = piece.bold === true;
+    if (needsSpace(previous.text, piece.text) || (bold && previous.bold === true)) {
+      paragraph += ' ';
+    }
+    paragraph += bold ? `**${piece.text}**` : piece.text;
+    previous = piece;
   }
-  return (rendered + (finished ? rest : rest.slice(0, findPartialMatch(rest, pending)))).trimEnd();
+  return toSingleParagraph(paragraph);
 }
 
 /** Bold a point. A CJK sentence mark goes outside the bold: CommonMark
@@ -164,19 +180,16 @@ function renderItem(rawPoint: string, rawSupport: string): string {
  */
 export function renderFullSummary(full: FullSummaryOutput): string {
   const parts: string[] = [];
-  const blocks = full.blocks ?? [];
-  for (let index = 0; index < blocks.length; index++) {
-    const block = blocks[index];
+  for (const block of full.blocks ?? []) {
     if (block?.kind == null) {
       continue;
     }
-    if (block.text != null) {
-      // `hasLatex` follows the blocks, so it marks the last one's end.
-      const finished = index < blocks.length - 1 || full.hasLatex != null;
-      const text = renderParagraph(block, finished);
-      if (text.length > 0) {
-        parts.push(text);
-      }
+    const text =
+      block.kind === 'list'
+        ? toSingleParagraph(stripBold(block.text ?? ''))
+        : renderParagraph(block);
+    if (text.length > 0) {
+      parts.push(text);
     }
     if (block.kind !== 'list') {
       continue;

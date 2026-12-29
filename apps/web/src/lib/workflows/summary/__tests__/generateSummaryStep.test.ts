@@ -44,7 +44,8 @@ function output(pointCount: number): SummaryOutput {
     full: {
       blocks: Array.from({ length: pointCount }, (_, i) => ({
         kind: 'paragraph',
-        text: `Point ${i + 1}. With its support.`,
+        segments: [{ text: 'The video makes ', highlight: `point ${i + 1}` }],
+        rest: '.',
       })),
       hasLatex: false,
     },
@@ -164,8 +165,8 @@ describe('generateSummaryStep', () => {
     mockStream(output(1));
     setUpRetry();
     const { results } = await generateSummaryStep(INPUT);
-    expect(results.find((r) => r.field === 'full')?.content).toBe('Point 1. With its support.');
-    expect(shown('full')).toBe('Point 1. With its support.');
+    expect(results.find((r) => r.field === 'full')?.content).toBe('The video makes **point 1**.');
+    expect(shown('full')).toBe('The video makes **point 1**.');
     expect(generateText).toHaveBeenCalledTimes(1);
   });
 

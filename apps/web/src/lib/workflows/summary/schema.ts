@@ -73,10 +73,13 @@ export function readSummaryOutput(output: SummaryOutput): {
         ? undefined
         : {
             content: renderFullSummary({
-              hasLatex: full.hasLatex,
               blocks: full.blocks?.map((block) => ({
                 kind: block?.kind,
-                highlights: block?.highlights?.map(normalizeOptional),
+                segments: block?.segments?.map((segment) => ({
+                  text: normalizeOptional(segment?.text),
+                  highlight: normalizeOptional(segment?.highlight),
+                })),
+                rest: normalizeOptional(block?.rest),
                 text: normalizeOptional(block?.text),
                 items: block?.items?.map((item) => ({
                   point: normalizeOptional(item?.point),

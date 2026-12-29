@@ -15,11 +15,16 @@ const list = (items: { point: string; support?: string }[], text = '') => ({
   text,
   items,
 });
-const paragraph = (text: string, highlights: string[] = []) => ({
-  kind: 'paragraph',
-  highlights,
-  text,
-});
+/** Cut at its `[highlights]`. */
+const paragraph = (marked: string) => {
+  const parts = marked.split(/[[\]]/);
+  const rest = parts.pop();
+  const segments = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    segments.push({ text: parts[i], highlight: parts[i + 1] });
+  }
+  return { kind: 'paragraph', segments, rest };
+};
 
 describe('renderFullSummary', () => {
   it.each<{ name: string; blocks: FullSummaryOutput['blocks']; expected: string }>([
@@ -30,15 +35,40 @@ describe('renderFullSummary', () => {
         'Two lessons:\n\n1. **Start small.** The first shop had two tables.\n\n2. **Keep records.** A notebook caught the missing stock.',
     },
     {
-      name: 'writes each paragraph block as one paragraph',
-      blocks: [paragraph('First line.\nSecond line.'), paragraph('Next.')],
-      expected: 'First line. Second line.\n\nNext.',
+      name: 'writes each paragraph block as one paragraph with its highlights in bold',
+      blocks: [paragraph('Shops [start small] and\n[keep records] early.'), paragraph('[Next].')],
+      expected: 'Shops **start small** and **keep records** early.\n\n**Next**.',
+    },
+    {
+      name: 'adds spaces the model left out around a highlight, except before punctuation',
+      blocks: [paragraph('Shops[start small]and[keep records], early.')],
+      expected: 'Shops **start small** and **keep records**, early.',
+    },
+    {
+      name: 'keeps spaces and end punctuation out of the bold',
+      blocks: [paragraph('Shops[ start small.]Then they grow.')],
+      expected: 'Shops **start small**. Then they grow.',
+    },
+    {
+      name: 'joins Chinese pieces without spaces',
+      blocks: [paragraph('他认为[要从小处开始。]第一家店很小。')],
+      expected: '他认为**要从小处开始**。第一家店很小。',
+    },
+    {
+      name: 'drops bold the model wrote itself',
+      blocks: [paragraph('**Shops** [**start small**] first.')],
+      expected: 'Shops **start small** first.',
+    },
+    {
+      name: 'holds a highlight back until the text after it begins',
+      blocks: [{ kind: 'paragraph', segments: [{ text: 'Shops ', highlight: 'start sm' }] }],
+      expected: 'Shops',
     },
     {
       name: 'mixes paragraphs and lists and restarts the numbering',
-      blocks: [list([ITEMS[0]], 'One:'), paragraph('In between.'), list([ITEMS[1]], 'Two:')],
+      blocks: [list([ITEMS[0]], 'One:'), paragraph('In [between].'), list([ITEMS[1]], 'Two:')],
       expected:
-        'One:\n\n1. **Start small.** The first shop had two tables.\n\nIn between.\n\nTwo:\n\n1. **Keep records.** A notebook caught the missing stock.',
+        'One:\n\n1. **Start small.** The first shop had two tables.\n\nIn **between**.\n\nTwo:\n\n1. **Keep records.** A notebook caught the missing stock.',
     },
     {
       name: 'puts a Chinese sentence mark outside the bold and adds no space',
@@ -65,41 +95,6 @@ describe('renderFullSummary', () => {
       blocks: [list([ITEMS[0], { point: 'Keep rec' }])],
       expected: '1. **Start small.** The first shop had two tables.',
     },
-    {
-      name: 'bolds the highlights in a paragraph once each, in text order',
-      blocks: [
-        paragraph('Shops start small and keep records. They start small.', [
-          'keep records',
-          'start small',
-        ]),
-      ],
-      expected: 'Shops **start small** and **keep records**. They start small.',
-    },
-    {
-      name: 'keeps end punctuation out of a highlight',
-      blocks: [paragraph('他认为要从小处开始。第一家店很小。', ['要从小处开始。'])],
-      expected: '他认为**要从小处开始**。第一家店很小。',
-    },
-    {
-      name: 'ignores highlights the text lacks and ones inside another',
-      blocks: [paragraph('Shops start small.', ['grow fast', 'small', 'start small'])],
-      expected: 'Shops **start small**.',
-    },
-    {
-      name: 'drops bold the model wrote itself',
-      blocks: [paragraph('Shops **start small**.', ['Shops start'])],
-      expected: '**Shops start** small.',
-    },
-    {
-      name: 'holds back text that may become a highlight',
-      blocks: [paragraph('Shops start sm', ['start small'])],
-      expected: 'Shops',
-    },
-    {
-      name: 'releases held text when the paragraph ends',
-      blocks: [paragraph('Shops start', ['start small']), paragraph('Next.')],
-      expected: 'Shops start\n\nNext.',
-    },
     { name: 'renders nothing before the kind is known', blocks: [{}], expected: '' },
     { name: 'renders nothing before the first block', blocks: undefined, expected: '' },
   ])('$name', ({ blocks, expected }) => {
@@ -109,8 +104,8 @@ describe('renderFullSummary', () => {
 
 describe('buildFullSummarySchema', () => {
   it.each([
-    { name: 'accepts a paragraph', block: paragraph('Text.', ['Text']), valid: true },
-    { name: 'rejects a paragraph without highlights', block: paragraph('Text.'), valid: false },
+    { name: 'accepts a paragraph', block: paragraph('Some [text].'), valid: true },
+    { name: 'rejects a paragraph without a highlight', block: paragraph('Text.'), valid: false },
     { name: 'accepts a list with items', block: list(ITEMS, 'Two lessons:'), valid: true },
     { name: 'rejects a list without items', block: list([], 'Two lessons:'), valid: false },
   ])('$name', ({ block, valid }) => {
@@ -121,17 +116,32 @@ describe('buildFullSummarySchema', () => {
 
 describe('readSummaryOutput', () => {
   it('only ever appends as output streams in', () => {
-    const prose = '第一段有重点。\\n还是第一段的重点，没有结束。 ';
-    const highlights = ['第一段的重点', '有重点。', '重点没有'];
+    const segments = [
+      { text: '第一段\\n', highlight: '有重点。' },
+      { text: 'It has', highlight: 'two **points**, ' },
+    ];
+    const rest = 'and an end. ';
     const opening = '两条经验：';
     const items = [
       { point: '从小处开始。', support: ' 第一行\\n第二行。 ' },
       { point: 'Keep records.', support: 'A notebook. ' },
     ];
-    const first = paragraph(prose, highlights);
+    const first = { kind: 'paragraph', segments, rest };
     const states: FullSummaryOutput[] = [{}, { blocks: [] }, { blocks: [{ kind: 'paragraph' }] }];
-    for (let i = 0; i <= prose.length; i++) {
-      states.push({ blocks: [paragraph(prose.slice(0, i), highlights)] });
+    segments.forEach(({ text, highlight }, index) => {
+      const pushPartial = (segment: { text: string; highlight?: string }) =>
+        states.push({
+          blocks: [{ kind: 'paragraph', segments: [...segments.slice(0, index), segment] }],
+        });
+      for (let i = 0; i <= text.length; i++) {
+        pushPartial({ text: text.slice(0, i) });
+      }
+      for (let i = 0; i <= highlight.length; i++) {
+        pushPartial({ text, highlight: highlight.slice(0, i) });
+      }
+    });
+    for (let i = 0; i <= rest.length; i++) {
+      states.push({ blocks: [{ kind: 'paragraph', segments, rest: rest.slice(0, i) }] });
     }
     for (let i = 0; i <= opening.length; i++) {
       states.push({ blocks: [first, { kind: 'list', text: opening.slice(0, i) }] });
@@ -154,7 +164,7 @@ describe('readSummaryOutput', () => {
       expect(text.startsWith(previous)).toBe(true);
       previous = text;
     }
-    expect(previous).toContain('第一段**有重点**。 还是**第一段的重点**，没有结束。');
+    expect(previous).toContain('第一段 **有重点**。It has **two points**, and an end.');
     expect(previous).toContain('第一行 第二行。');
     expect(previous).toContain('A notebook.');
   });
