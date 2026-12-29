@@ -1,13 +1,13 @@
 /** Recorded on every generated row. Bump on any prompt or schema change, and
  *  rerun the summary benchmark (`benchmark/summary/README.md`). */
-export const SUMMARY_PROMPT_VERSION = 'v13';
+export const SUMMARY_PROMPT_VERSION = 'v14';
 
 export type SummaryField = 'headline' | 'short' | 'full';
 // Order matters: it sets both the prompt section order and the JSON
 // schema property order, and the model generates fields in schema
 // order. It matches the reader, so a summary fills in from top to
 // bottom. Writing `short` first can anchor the full summary on the
-// digest; SHORT_FULL_DISTINCTION and the list of key points
+// digest; SHORT_FULL_DISTINCTION and the list of blocks
 // (fullSummary.ts) guard against that. Benchmark any change here.
 export const SUMMARY_FIELDS: readonly SummaryField[] = ['headline', 'short', 'full'] as const;
 
@@ -28,17 +28,23 @@ export const SECTION_BODIES: Record<SummaryField, string> = {
 - Big picture only — leave out specific examples, numbers, and step-by-step details.
 - Plain prose. No headings, no lists, no preamble.`,
   full: `FULL SUMMARY — the key points the video makes, each with its support. A reader who finishes it knows what the video says without watching it.
-- One entry per key point, NOT per section of the transcript. As many as the video actually has: fold minor points into the key point they support, but never leave out something the video spends real time on.
-- For each: state the point in a sentence, then support it in one or two sentences with the most valuable material the video attaches to it, whatever form it takes — reasoning, an example, data, a story, a demonstration, a caveat, a consequence, advice. Choose the one piece that best makes the point clear or convincing; do not list the others.
+- Start by finding every key point in the transcript, from beginning to end. As many as the video actually has: fold minor points into the key point they support, but never leave out something the video spends real time on.
+- State each key point, then support it in one sentence, or two if it needs them, with the most valuable material the video attaches to it, whatever form it takes — reasoning, an example, data, a story, a demonstration, a caveat, a consequence, advice. Choose the one piece that best makes the point clear or convincing; do not list the others.
+- Write paragraphs by default. A paragraph is three to five sentences. It takes the two or three key points that belong together and connects them, so the reader sees how one leads to, explains, qualifies, or contradicts the next. Combining key points must not drop any of them: write another paragraph instead. It reads like a good magazine article, not like bullet points with the bullets removed: vary how sentences open, and don't make every one a standalone claim.
+- Use a list only for a part of the video that is a list itself.
 - Every sentence must tell the reader something new. Do not restate the point, explain what an example shows, or add a closing remark about its significance.
 - When several points make the same claim about different cases (age groups, products, examples), write one point that covers them.
-- Drop repetition, filler, sponsor reads, and off-topic tangents entirely. If the video is thin, few entries are fine — never pad.
+- Drop repetition, filler, sponsor reads, and off-topic tangents entirely. If the video is thin, a short summary is fine — never pad.
 - Write it directly from the transcript — never as an expansion of the short summary.
-- No headings. Occasional bold or italics for emphasis are fine.`,
+- No headings, and no bold or other formatting in the text.`,
 };
 
-/** How the model picks between a numbered list and paragraphs. */
-export const FULL_LAYOUT_RULE = `Imagine shuffling the points. "paragraphs" if the result would no longer make sense, because the points tell a story in order or build one argument step by step. "numbered" if each point would still stand on its own (separate lessons, tips, reasons, rankings, news items), or if the points are steps the reader would follow.`;
+/** What the model marks for bold in each paragraph. */
+export const HIGHLIGHT_RULE =
+  "Exact quotes from the paragraph you just wrote, to show in bold. Copy each entry character for character, one unbroken stretch of the text; never reword it, shorten it, or join separate parts. Usually quote one entry, the part that carries the paragraph's main point, and two only if it makes two separate points, so that a reader who only skims the bold words of the summary gets the gist. Choose a stretch that makes a claim and is not cut off before the claim is complete, not a name, a topic, or only the 'not X' half of 'not X but Y'. It is a clause or phrase inside a sentence, not a whole sentence: about 5 to 12 words, or 8 to 20 characters in Chinese or Japanese. The main point is often not in the first sentence.";
+
+/** How the model picks between a paragraph and a list for each block. */
+export const FULL_FORMAT_RULE = `"list" only when the video itself goes through separate items one by one, and a reader might want to look up a single item: tips, steps, a ranking, products, news stories, questions answered in turn. "paragraph" for everything else, such as a story, an explanation, an argument, an opinion, or a conversation that moves from topic to topic. Making many points does not make a video a list. A summary can be all paragraphs, one list, or paragraphs with a list where the video has one.`;
 
 export const SHORT_FULL_DISTINCTION =
   'Write the SHORT and the FULL summary each directly from the transcript. The FULL summary comes second but is not an expansion of the SHORT one: go back to the transcript and cover every key point in it, including those the short leaves out. The two differ in altitude, not just length — the full presents each key point with the most valuable material the video attaches to it; the short keeps only the core point and the most important context.';

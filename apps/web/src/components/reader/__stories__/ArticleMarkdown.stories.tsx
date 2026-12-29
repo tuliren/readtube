@@ -218,7 +218,7 @@ export const NumberedKeyPoints: Story = {
   args: {
     hasLatex: false,
     bulletsToParagraphs: true,
-    // What `renderFullSummary` produces for the numbered layout.
+    // What `renderFullSummary` produces for a list block.
     children: [
       '这段视频总结了开店的三条经验：',
       '1. **从小处开始**。第一家店只有两张桌子，六个月后才扩大。',
@@ -230,6 +230,22 @@ export const NumberedKeyPoints: Story = {
     await expect(canvasElement.querySelectorAll('ol').length).toBe(1);
     await expect(canvasElement.querySelectorAll('ol > li').length).toBe(3);
     await expect(canvasElement.querySelectorAll('li strong').length).toBe(3);
+    await expect(canvasElement.textContent).not.toContain('**');
+  },
+};
+
+export const BoldInParagraphs: Story = {
+  args: {
+    hasLatex: false,
+    bulletsToParagraphs: true,
+    // What `renderFullSummary` produces for paragraph blocks.
+    children: [
+      '店主认为**开店要从小处开始**，第一家店只有两张桌子，六个月后才扩大。',
+      'Growth came later, and **careful records mattered more than new products**.',
+    ].join('\n\n'),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelectorAll('p strong').length).toBe(2);
     await expect(canvasElement.textContent).not.toContain('**');
   },
 };

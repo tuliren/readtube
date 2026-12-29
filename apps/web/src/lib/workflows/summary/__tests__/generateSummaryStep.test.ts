@@ -42,11 +42,10 @@ function output(pointCount: number): SummaryOutput {
     headline: 'Headline',
     short: { content: SHORT, hasLatex: false },
     full: {
-      layout: 'paragraphs',
-      opening: '',
-      points: Array.from({ length: pointCount }, (_, i) => ({
-        point: `Point ${i + 1}.`,
-        support: 'With its support.',
+      blocks: Array.from({ length: pointCount }, (_, i) => ({
+        kind: 'paragraph',
+        text: `The video makes point ${i + 1}.`,
+        highlights: [`point ${i + 1}`],
       })),
       hasLatex: false,
     },
@@ -81,7 +80,7 @@ function mockStreamInOrder(order: readonly SummaryField[]) {
   const growth: Record<SummaryField, SummaryOutput[]> = {
     headline: [{ headline: 'A' }, { headline: COMPLETE_HEADLINE }],
     short: [{ short: {} }, { short: { content: 'A sh' } }, { short }],
-    full: [{ full: {} }, { full: { ...full, points: full?.points?.slice(0, 2) } }, { full }],
+    full: [{ full: {} }, { full: { ...full, blocks: full?.blocks?.slice(0, 2) } }, { full }],
   };
   jest.mocked(streamText).mockReturnValue({
     partialOutputStream: (async function* () {
@@ -120,7 +119,7 @@ describe('generateSummaryStep', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
-  it('streams the rendered points and does not retry a complete summary', async () => {
+  it('streams the rendered blocks and does not retry a complete summary', async () => {
     mockStream(output(4));
     const { results } = await generateSummaryStep(INPUT);
     const full = results.find((r) => r.field === 'full')?.content;
@@ -166,8 +165,8 @@ describe('generateSummaryStep', () => {
     mockStream(output(1));
     setUpRetry();
     const { results } = await generateSummaryStep(INPUT);
-    expect(results.find((r) => r.field === 'full')?.content).toBe('Point 1. With its support.');
-    expect(shown('full')).toBe('Point 1. With its support.');
+    expect(results.find((r) => r.field === 'full')?.content).toBe('The video makes **point 1**.');
+    expect(shown('full')).toBe('The video makes **point 1**.');
     expect(generateText).toHaveBeenCalledTimes(1);
   });
 
