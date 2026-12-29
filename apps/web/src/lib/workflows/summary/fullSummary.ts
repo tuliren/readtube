@@ -1,37 +1,43 @@
 import { z } from 'zod';
 
-import { FULL_LAYOUT_RULE, SECTION_BODIES } from '@/lib/workflows/summary/promptSections';
+import { FULL_FORMAT_RULE, SECTION_BODIES } from '@/lib/workflows/summary/promptSections';
 
 /**
- * The full summary is generated as a list of key points and rendered to
- * markdown here, not written by the model as one block of text. With a
- * single text field the model can close the field at any paragraph
- * break, and in Chinese and Japanese it stopped after the first key
- * point in about 1 of 20 runs. Rendering in code also keeps the
- * numbering consistent.
+ * The full summary is generated as a list of blocks, each a paragraph
+ * or a list of points, and rendered to markdown here, not written by
+ * the model as one block of text. With a single text field the model
+ * can close the field at any paragraph break, and in Chinese and
+ * Japanese it stopped after the first key point in about 1 of 20 runs.
+ * Rendering in code also keeps the numbering consistent.
  *
- * Property order matters: `layout` and `opening` come before `points`
- * so the text can be rendered while the points are still streaming in.
+ * Property order matters: `kind` comes before the text it formats so a
+ * block can be rendered while it is still streaming in.
  */
 export function buildFullSummarySchema(hasLatexDescription: string) {
   return z.object({
-    layout: z.enum(['numbered', 'paragraphs']).describe(FULL_LAYOUT_RULE),
-    opening: z
-      .string()
-      .describe(
-        'For the numbered layout: one sentence that says what the list is. For the paragraphs layout: an empty string.'
-      ),
-    points: z
+    blocks: z
       .array(
         z.object({
-          point: z
-            .string()
-            .describe('The key point, stated in one plain sentence without any formatting.'),
-          support: z
+          kind: z.enum(['paragraph', 'list']).describe(FULL_FORMAT_RULE),
+          text: z
             .string()
             .describe(
-              'One or two sentences with the most valuable material the video attaches to this point. Continues from the point sentence without repeating it.'
+              'For a paragraph: the whole paragraph, as connected prose. For a list: one sentence that says what the list is.'
             ),
+          items: z
+            .array(
+              z.object({
+                point: z
+                  .string()
+                  .describe('The item, stated in one plain sentence without any formatting.'),
+                support: z
+                  .string()
+                  .describe(
+                    'One or two sentences with the most valuable material the video attaches to this item. Continues from the point sentence without repeating it.'
+                  ),
+              })
+            )
+            .describe('For a list: its items. For a paragraph: an empty array.'),
         })
       )
       .describe(SECTION_BODIES.full),
@@ -41,10 +47,14 @@ export function buildFullSummarySchema(hasLatexDescription: string) {
 
 /** Full summary output, possibly still streaming in. */
 export interface FullSummaryOutput {
-  layout?: string;
-  opening?: string;
-  points?: readonly ({ point?: string; support?: string } | undefined)[];
+  blocks?: readonly (FullSummaryBlock | undefined)[];
   hasLatex?: boolean;
+}
+
+export interface FullSummaryBlock {
+  kind?: string;
+  text?: string;
+  items?: readonly ({ point?: string; support?: string } | undefined)[];
 }
 
 /** Ideographs, kana, and full-width punctuation: scripts written
@@ -65,10 +75,10 @@ function boldPoint(point: string): string {
   return `**${text.slice(0, text.length - mark.length)}**${mark}`;
 }
 
-function renderPoint(rawPoint: string, rawSupport: string, numbered: boolean): string {
+function renderItem(rawPoint: string, rawSupport: string): string {
   const point = toSingleParagraph(rawPoint);
   const support = toSingleParagraph(rawSupport);
-  const lead = numbered ? boldPoint(point) : point;
+  const lead = boldPoint(point);
   if (support.length === 0) {
     return lead;
   }
@@ -79,26 +89,32 @@ function renderPoint(rawPoint: string, rawSupport: string, numbered: boolean): s
 
 /**
  * Render the full summary to markdown. Streaming-safe: the text of a
- * partial output is a prefix of the text of any later one. A point is
- * held back until its support begins, because only then is the point
+ * partial output is a prefix of the text of any later one. A list item
+ * is held back until its support begins, because only then is the point
  * sentence known to be complete.
  */
 export function renderFullSummary(full: FullSummaryOutput): string {
-  const numbered = full.layout === 'numbered';
-  const blocks: string[] = [];
-  if (numbered && full.opening != null && full.opening.trim().length > 0) {
-    blocks.push(toSingleParagraph(full.opening));
-  }
-  let number = 0;
-  for (const entry of full.points ?? []) {
-    if (entry?.point == null || entry.support == null || entry.point.trim().length === 0) {
+  const parts: string[] = [];
+  for (const block of full.blocks ?? []) {
+    if (block?.kind == null) {
       continue;
     }
-    number += 1;
-    const text = renderPoint(entry.point, entry.support, numbered);
-    blocks.push(numbered ? `${number}. ${text}` : text);
+    if (block.text != null && block.text.trim().length > 0) {
+      parts.push(toSingleParagraph(block.text));
+    }
+    if (block.kind !== 'list') {
+      continue;
+    }
+    let number = 0;
+    for (const item of block.items ?? []) {
+      if (item?.point == null || item.support == null || item.point.trim().length === 0) {
+        continue;
+      }
+      number += 1;
+      parts.push(`${number}. ${renderItem(item.point, item.support)}`);
+    }
   }
-  return blocks.join('\n\n');
+  return parts.join('\n\n');
 }
 
 /**
