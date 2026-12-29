@@ -15,7 +15,11 @@ const list = (items: { point: string; support?: string }[], text = '') => ({
   text,
   items,
 });
-const paragraph = (text: string) => ({ kind: 'paragraph', text });
+const paragraph = (text: string, highlights: string[] = []) => ({
+  kind: 'paragraph',
+  highlights,
+  text,
+});
 
 describe('renderFullSummary', () => {
   it.each<{ name: string; blocks: FullSummaryOutput['blocks']; expected: string }>([
@@ -61,6 +65,41 @@ describe('renderFullSummary', () => {
       blocks: [list([ITEMS[0], { point: 'Keep rec' }])],
       expected: '1. **Start small.** The first shop had two tables.',
     },
+    {
+      name: 'bolds the highlights in a paragraph once each, in text order',
+      blocks: [
+        paragraph('Shops start small and keep records. They start small.', [
+          'keep records',
+          'start small',
+        ]),
+      ],
+      expected: 'Shops **start small** and **keep records**. They start small.',
+    },
+    {
+      name: 'keeps end punctuation out of a highlight',
+      blocks: [paragraph('他认为要从小处开始。第一家店很小。', ['要从小处开始。'])],
+      expected: '他认为**要从小处开始**。第一家店很小。',
+    },
+    {
+      name: 'ignores highlights the text lacks and ones inside another',
+      blocks: [paragraph('Shops start small.', ['grow fast', 'small', 'start small'])],
+      expected: 'Shops **start small**.',
+    },
+    {
+      name: 'drops bold the model wrote itself',
+      blocks: [paragraph('Shops **start small**.', ['Shops start'])],
+      expected: '**Shops start** small.',
+    },
+    {
+      name: 'holds back text that may become a highlight',
+      blocks: [paragraph('Shops start sm', ['start small'])],
+      expected: 'Shops',
+    },
+    {
+      name: 'releases held text when the paragraph ends',
+      blocks: [paragraph('Shops start', ['start small']), paragraph('Next.')],
+      expected: 'Shops start\n\nNext.',
+    },
     { name: 'renders nothing before the kind is known', blocks: [{}], expected: '' },
     { name: 'renders nothing before the first block', blocks: undefined, expected: '' },
   ])('$name', ({ blocks, expected }) => {
@@ -70,7 +109,8 @@ describe('renderFullSummary', () => {
 
 describe('buildFullSummarySchema', () => {
   it.each([
-    { name: 'accepts a paragraph', block: paragraph('Text.'), valid: true },
+    { name: 'accepts a paragraph', block: paragraph('Text.', ['Text']), valid: true },
+    { name: 'rejects a paragraph without highlights', block: paragraph('Text.'), valid: false },
     { name: 'accepts a list with items', block: list(ITEMS, 'Two lessons:'), valid: true },
     { name: 'rejects a list without items', block: list([], 'Two lessons:'), valid: false },
   ])('$name', ({ block, valid }) => {
@@ -81,16 +121,17 @@ describe('buildFullSummarySchema', () => {
 
 describe('readSummaryOutput', () => {
   it('only ever appends as output streams in', () => {
-    const prose = '第一段。\\n还是第一段。 ';
+    const prose = '第一段有重点。\\n还是第一段的重点，没有结束。 ';
+    const highlights = ['第一段的重点', '有重点。', '重点没有'];
     const opening = '两条经验：';
     const items = [
       { point: '从小处开始。', support: ' 第一行\\n第二行。 ' },
       { point: 'Keep records.', support: 'A notebook. ' },
     ];
-    const first = paragraph(prose);
+    const first = paragraph(prose, highlights);
     const states: FullSummaryOutput[] = [{}, { blocks: [] }, { blocks: [{ kind: 'paragraph' }] }];
     for (let i = 0; i <= prose.length; i++) {
-      states.push({ blocks: [{ kind: 'paragraph', text: prose.slice(0, i) }] });
+      states.push({ blocks: [paragraph(prose.slice(0, i), highlights)] });
     }
     for (let i = 0; i <= opening.length; i++) {
       states.push({ blocks: [first, { kind: 'list', text: opening.slice(0, i) }] });
@@ -113,7 +154,7 @@ describe('readSummaryOutput', () => {
       expect(text.startsWith(previous)).toBe(true);
       previous = text;
     }
-    expect(previous).toContain('第一段。 还是第一段。');
+    expect(previous).toContain('第一段**有重点**。 还是**第一段的重点**，没有结束。');
     expect(previous).toContain('第一行 第二行。');
     expect(previous).toContain('A notebook.');
   });

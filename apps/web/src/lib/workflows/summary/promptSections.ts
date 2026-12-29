@@ -36,9 +36,13 @@ export const SECTION_BODIES: Record<SummaryField, string> = {
 - When several points make the same claim about different cases (age groups, products, examples), write one point that covers them.
 - Drop repetition, filler, sponsor reads, and off-topic tangents entirely. If the video is thin, a short summary is fine — never pad.
 - Write it directly from the transcript — never as an expansion of the short summary.
-- In every paragraph, bold the main point, or both if it makes two, so a reader can skim the bold text alone and get the gist. Bold the few words that carry the point, inside their sentence: not a whole sentence, not just a name or a topic, and no punctuation at either end of the bold.
-- No headings.`,
+- Every paragraph has a highlight that will be shown in bold, so a reader can skim the highlights alone and get the gist.
+- No headings, and no bold or other formatting in the text.`,
 };
+
+/** What the model marks for bold in each paragraph. */
+export const HIGHLIGHT_RULE =
+  'The words of this paragraph to show in bold: its main point, or two entries if it makes two. Each is a part of a sentence that says something on its own, about 5 to 12 words (8 to 20 characters in Chinese or Japanese): not a whole sentence, and not just a name or a topic. Do not always take it from the first sentence. Write the paragraph so that it contains these exact words.';
 
 /** How the model picks between a paragraph and a list for each block. */
 export const FULL_FORMAT_RULE = `"list" only when the video itself goes through separate items one by one, and a reader might want to look up a single item: tips, steps, a ranking, products, news stories, questions answered in turn. "paragraph" for everything else, such as a story, an explanation, an argument, an opinion, or a conversation that moves from topic to topic. Making many points does not make a video a list. A summary can be all paragraphs, one list, or paragraphs with a list where the video has one.`;

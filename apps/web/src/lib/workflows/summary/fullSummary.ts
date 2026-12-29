@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { FULL_FORMAT_RULE, SECTION_BODIES } from '@/lib/workflows/summary/promptSections';
+import {
+  FULL_FORMAT_RULE,
+  HIGHLIGHT_RULE,
+  SECTION_BODIES,
+} from '@/lib/workflows/summary/promptSections';
 
 /**
  * The full summary is generated as a list of blocks, each a paragraph
@@ -14,13 +18,21 @@ import { FULL_FORMAT_RULE, SECTION_BODIES } from '@/lib/workflows/summary/prompt
  * without items. With one shape for both, about 2% of summaries had a
  * sentence announcing a list and nothing under it.
  *
- * Property order matters: `kind` comes before the text it formats so a
- * block can be rendered while it is still streaming in.
+ * A paragraph names its highlights as data for the same reason: asked
+ * to bold phrases inside the text, the model skipped many paragraphs.
+ *
+ * Property order matters: `kind` and `highlights` come before the text
+ * they format so a block can be rendered while it is still streaming in.
  */
 export function buildFullSummarySchema(hasLatexDescription: string) {
   const paragraph = z.object({
     kind: z.literal('paragraph').describe(FULL_FORMAT_RULE),
-    text: z.string().describe('The whole paragraph, as connected prose.'),
+    highlights: z.array(z.string()).min(1).describe(HIGHLIGHT_RULE),
+    text: z
+      .string()
+      .describe(
+        'The whole paragraph, as connected prose without any formatting. Contains every highlight word for word.'
+      ),
   });
   const list = z.object({
     kind: z.literal('list').describe(FULL_FORMAT_RULE),
@@ -55,6 +67,7 @@ export interface FullSummaryOutput {
 
 export interface FullSummaryBlock {
   kind?: string;
+  highlights?: readonly (string | undefined)[];
   text?: string;
   items?: readonly ({ point?: string; support?: string } | undefined)[];
 }
@@ -66,6 +79,60 @@ const CJK_SENTENCE_END = /[。！？]$/;
 
 function toSingleParagraph(text: string): string {
   return text.trim().replace(/\s*\n\s*/g, ' ');
+}
+
+/** Text that carries no bold of its own. A trailing `*` may be half of
+ *  a marker that is still streaming in. */
+function toPlainText(text: string): string {
+  return toSingleParagraph(text.replaceAll('**', '').replace(/\*$/, ''));
+}
+
+/** The highlights as they appear inside the text: no punctuation at the
+ *  end, and none that is part of another one. */
+function cleanHighlights(highlights: FullSummaryBlock['highlights']): string[] {
+  const cleaned = (highlights ?? [])
+    .map((highlight) => toPlainText(highlight ?? '').replace(/[\s.,;:!?。，、；：！？]+$/, ''))
+    .filter((highlight) => highlight.length > 0);
+  return Array.from(new Set(cleaned)).filter(
+    (highlight, _, all) => !all.some((other) => other !== highlight && other.includes(highlight))
+  );
+}
+
+/** Where the end of the text may be the beginning of a phrase. */
+function findPartialMatch(text: string, phrases: readonly string[]): number {
+  for (let start = 0; start < text.length; start++) {
+    const tail = text.slice(start);
+    if (phrases.some((phrase) => phrase.startsWith(tail))) {
+      return start;
+    }
+  }
+  return text.length;
+}
+
+/**
+ * Bold the first occurrence of each highlight in a paragraph. While the
+ * text is still streaming in, words that may turn out to be a highlight
+ * are held back until that is settled. A highlight the text doesn't
+ * contain is ignored.
+ */
+function renderParagraph({ text, highlights }: FullSummaryBlock, finished: boolean): string {
+  let rest = toPlainText(text ?? '');
+  let pending = cleanHighlights(highlights);
+  let rendered = '';
+  for (;;) {
+    const next = pending
+      .map((phrase) => ({ phrase, start: rest.indexOf(phrase) }))
+      .filter(({ start }) => start >= 0)
+      .sort((a, b) => a.start - b.start)[0];
+    if (next == null) {
+      break;
+    }
+    const { phrase, start } = next;
+    rendered += `${rest.slice(0, start)}**${phrase}**`;
+    rest = rest.slice(start + phrase.length);
+    pending = pending.filter((other) => other !== phrase);
+  }
+  return (rendered + (finished ? rest : rest.slice(0, findPartialMatch(rest, pending)))).trimEnd();
 }
 
 /** Bold a point. A CJK sentence mark goes outside the bold: CommonMark
@@ -97,12 +164,19 @@ function renderItem(rawPoint: string, rawSupport: string): string {
  */
 export function renderFullSummary(full: FullSummaryOutput): string {
   const parts: string[] = [];
-  for (const block of full.blocks ?? []) {
+  const blocks = full.blocks ?? [];
+  for (let index = 0; index < blocks.length; index++) {
+    const block = blocks[index];
     if (block?.kind == null) {
       continue;
     }
-    if (block.text != null && block.text.trim().length > 0) {
-      parts.push(toSingleParagraph(block.text));
+    if (block.text != null) {
+      // `hasLatex` follows the blocks, so it marks the last one's end.
+      const finished = index < blocks.length - 1 || full.hasLatex != null;
+      const text = renderParagraph(block, finished);
+      if (text.length > 0) {
+        parts.push(text);
+      }
     }
     if (block.kind !== 'list') {
       continue;
