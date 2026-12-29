@@ -36,13 +36,12 @@ export const SECTION_BODIES: Record<SummaryField, string> = {
 - When several points make the same claim about different cases (age groups, products, examples), write one point that covers them.
 - Drop repetition, filler, sponsor reads, and off-topic tangents entirely. If the video is thin, a short summary is fine — never pad.
 - Write it directly from the transcript — never as an expansion of the short summary.
-- Every paragraph has a highlight, the words that carry its main point. It is shown in bold, so that a reader who only skims the highlights still gets the gist. Write the paragraph as it would read without any bold: the highlight is part of a sentence, wherever in the paragraph the main point comes.
 - No headings, and no bold or other formatting in the text.`,
 };
 
 /** What the model marks for bold in each paragraph. */
 export const HIGHLIGHT_RULE =
-  "The words that carry the paragraph's main point, shown in bold. They continue the sentence that the text before them started, and are not a whole sentence: about 4 to 12 words, or 8 to 20 characters in Chinese or Japanese. They make a claim, not just name a person or a topic. Never repeat them before or after.";
+  "The words of the paragraph to show in bold, copied exactly from its text: the ones that carry its main point, or two entries if it makes two. A reader who only skims the bold words of the whole summary gets the gist. Each is a part of a sentence, not a whole one: about 4 to 12 words, or 8 to 20 characters in Chinese or Japanese. It makes a claim, not just names a person or a topic. The main point is often not in the paragraph's first sentence.";
 
 /** How the model picks between a paragraph and a list for each block. */
 export const FULL_FORMAT_RULE = `"list" only when the video itself goes through separate items one by one, and a reader might want to look up a single item: tips, steps, a ranking, products, news stories, questions answered in turn. "paragraph" for everything else, such as a story, an explanation, an argument, an opinion, or a conversation that moves from topic to topic. Making many points does not make a video a list. A summary can be all paragraphs, one list, or paragraphs with a list where the video has one.`;

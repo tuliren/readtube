@@ -57,8 +57,8 @@ export interface SummaryObject {
 /**
  * Turn model output into display text: un-escape the literal `\n`
  * sequences some models emit in JSON mode, and render the full
- * summary's blocks to markdown. Works on partial output, and the
- * text for a partial is a prefix of the text for any later one.
+ * summary's blocks to markdown. Works on partial output; see
+ * {@link renderFullSummary} for how a partial's text can change.
  */
 export function readSummaryOutput(output: SummaryOutput): {
   headline?: string;
@@ -73,13 +73,10 @@ export function readSummaryOutput(output: SummaryOutput): {
         ? undefined
         : {
             content: renderFullSummary({
+              hasLatex: full.hasLatex,
               blocks: full.blocks?.map((block) => ({
                 kind: block?.kind,
-                segments: block?.segments?.map((segment) => ({
-                  text: normalizeOptional(segment?.text),
-                  highlight: normalizeOptional(segment?.highlight),
-                })),
-                rest: normalizeOptional(block?.rest),
+                highlights: block?.highlights?.map(normalizeOptional),
                 text: normalizeOptional(block?.text),
                 items: block?.items?.map((item) => ({
                   point: normalizeOptional(item?.point),

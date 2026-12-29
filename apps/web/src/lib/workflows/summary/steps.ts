@@ -35,7 +35,8 @@ export type SummaryStreamEvent =
   | { phase: 'generating' }
   | { field: SummaryField; delta: string }
   // Replaces everything streamed so far for the field. Sent when a
-  // thin full summary was regenerated.
+  // finished paragraph gets its bold and when a thin full summary was
+  // regenerated.
   | { field: SummaryField; content: string }
   | { field: SummaryField; hasLatex: boolean }
   | { type: 'done' }
@@ -159,10 +160,16 @@ export async function generateSummaryStep(input: SummaryWorkflowInput): Promise<
   const wantsFull = fields.includes('full');
 
   const handleText = async (field: SummaryField, text: string) => {
-    if (text.length > accumulated[field].length) {
+    if (text.startsWith(accumulated[field])) {
       pending[field] += text.slice(accumulated[field].length);
       accumulated[field] = text;
       await maybeFlushField(field);
+    } else if (!accumulated[field].startsWith(text)) {
+      // A finished paragraph got its bold, so text already sent changed.
+      pending[field] = '';
+      accumulated[field] = text;
+      await writer.write({ field, content: text });
+      lastFlushAt[field] = Date.now();
     }
   };
   const handleHasLatex = async (field: 'short' | 'full', hasLatex: boolean | undefined) => {

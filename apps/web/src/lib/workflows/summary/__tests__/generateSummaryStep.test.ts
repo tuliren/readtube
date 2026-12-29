@@ -44,8 +44,8 @@ function output(pointCount: number): SummaryOutput {
     full: {
       blocks: Array.from({ length: pointCount }, (_, i) => ({
         kind: 'paragraph',
-        segments: [{ text: 'The video makes ', highlight: `point ${i + 1}` }],
-        rest: '.',
+        text: `The video makes point ${i + 1}.`,
+        highlights: [`point ${i + 1}`],
       })),
       hasLatex: false,
     },
