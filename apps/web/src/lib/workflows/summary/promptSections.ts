@@ -36,7 +36,8 @@ export const SECTION_BODIES: Record<SummaryField, string> = {
 - When several points make the same claim about different cases (age groups, products, examples), write one point that covers them.
 - Drop repetition, filler, sponsor reads, and off-topic tangents entirely. If the video is thin, a short summary is fine — never pad.
 - Write it directly from the transcript — never as an expansion of the short summary.
-- No headings. Occasional bold or italics for emphasis are fine.`,
+- In every paragraph, bold the main point, or both if it makes two, so a reader can skim the bold text alone and get the gist. Bold the few words that carry the point, inside their sentence: not a whole sentence, not just a name or a topic, and no punctuation at either end of the bold.
+- No headings.`,
 };
 
 /** How the model picks between a paragraph and a list for each block. */
