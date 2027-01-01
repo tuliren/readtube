@@ -31,7 +31,7 @@
     ]
   },
   "resolutions": {
-    "@jest/reporters/glob": "^14.0.6",
+    "@jest/reporters/glob": "^15.0.21",
     "@microsoft/tsdoc-config/ajv": "^6.14.0",
     "@oclif/core/minimatch": "^11.0.13",
     "@prisma/config/deepmerge-ts": "^8.0.2",
@@ -41,16 +41,16 @@
     "@typescript-eslint/typescript-estree/minimatch": "^11.0.13",
     "@vercel/cli-auth/zod": "^4.6.7",
     "@vercel/queue/minimatch": "^11.0.13",
-    "archiver-utils/glob": "^14.0.6",
+    "archiver-utils/glob": "^15.0.21",
     "dockerode/uuid": "^11.1.1",
     "eslint-plugin-import-x/minimatch": "^11.0.13",
-    "jest-config/glob": "^14.0.6",
-    "jest-runtime/glob": "^14.0.6",
+    "jest-config/glob": "^15.0.21",
+    "jest-runtime/glob": "^15.0.21",
     "jsdom/parse5": "^8.1.1",
     "katex": "^0.19.1",
     "node-gyp/tar": "^8.2.4",
     "postcss": "^8.5.14",
-    "test-exclude/glob": "^14.0.6",
+    "test-exclude/glob": "^15.0.21",
     "test-exclude/minimatch": "^11.0.13"
   },
   "devDependencies": {
