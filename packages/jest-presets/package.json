@@ -8,7 +8,7 @@
   ],
   "dependencies": {
     "jest": "^30.5.2",
-    "ts-jest": "^29.4.9",
+    "ts-jest": "^29.4.16",
     "typescript": "^6.0.3"
   },
   "packageManager": "yarn@4.9.1"
