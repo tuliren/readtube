@@ -52,7 +52,7 @@ jobs:
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-1.66.0
+          key: playwright-${{ runner.os }}-1.66.1
       - name: Install playwright
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         working-directory: apps/web

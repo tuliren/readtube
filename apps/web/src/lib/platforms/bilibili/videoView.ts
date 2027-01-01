@@ -92,7 +92,8 @@ export async function fetchBilibiliVideoView(bvid: string): Promise<BilibiliView
   } catch (fallbackErr) {
     const message = fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr);
     throw new Error(
-      `Bilibili view API unavailable (${directError.message}); JustOneAPI fallback failed: ${message}`
+      `Bilibili view API unavailable (${directError.message}); JustOneAPI fallback failed: ${message}`,
+      { cause: fallbackErr }
     );
   }
 }

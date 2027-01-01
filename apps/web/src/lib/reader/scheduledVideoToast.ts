@@ -25,7 +25,7 @@ export interface ScheduledResponseBody {
  * once, just like the other reader branches.
  */
 export async function parseScheduledResponse(res: Response): Promise<ScheduledResponseBody | null> {
-  let body: ScheduledResponseBody | null = null;
+  let body: ScheduledResponseBody | null;
   try {
     body = (await res.json()) as ScheduledResponseBody;
   } catch {

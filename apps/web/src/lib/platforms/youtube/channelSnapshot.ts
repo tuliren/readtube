@@ -71,7 +71,7 @@ export async function fetchChannelSnapshot(args: {
   }
 
   let scraped: ScrapedChannel | null = null;
-  let feed: RssChannel | null = null;
+  let feed: RssChannel | null;
   // Which source produced `feed` — 'rss' by default, 'transcript_api'
   // when the RSS-failure or zero-video fallback took over. Persisted to
   // Channel.fetched_via for fallback-usage telemetry.
