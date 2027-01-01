@@ -1,6 +1,8 @@
 {
   "extends": "@readtube/typescript-config/react-library.json",
   "compilerOptions": {
+    "types": ["jest", "node"],
+    "rootDir": "src",
     "outDir": "dist"
   },
   "include": ["src"],

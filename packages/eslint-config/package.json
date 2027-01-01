@@ -10,21 +10,20 @@
     "typescript.js"
   ],
   "devDependencies": {
-    "@eslint/js": "^9.39.4",
-    "@typescript-eslint/eslint-plugin": "^8.77.0",
-    "@typescript-eslint/parser": "^8.77.0",
-    "@vercel/style-guide": "^6.0.0",
-    "eslint": "^9.39.4",
-    "eslint-config-prettier": "^10.2.0",
-    "eslint-config-turbo": "^2.9.12",
-    "eslint-import-resolver-typescript": "^4.4.4",
-    "eslint-plugin-import-x": "^4.16.2",
+    "@eslint/js": "^10.0.1",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
+    "@typescript-eslint/parser": "^8.79.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.3.0",
+    "eslint-config-turbo": "^2.11.19",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-import-x": "^4.20.5",
     "eslint-plugin-only-warn": "^1.2.1",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-turbo": "^2.11.10",
-    "globals": "^17.6.0",
-    "typescript": "^5.9.3"
+    "eslint-plugin-turbo": "^2.11.19",
+    "globals": "^17.15.1",
+    "typescript": "^6.0.3"
   },
   "packageManager": "yarn@4.9.1"
 }

@@ -115,7 +115,9 @@ export function parseArticleGrades(
       try {
         return [label, scoreCompleteGrade(testCase, parsed.data)];
       } catch (err) {
-        throw new Error(`${testCase.id} ${label}: ${err instanceof Error ? err.message : err}`);
+        throw new Error(`${testCase.id} ${label}: ${err instanceof Error ? err.message : err}`, {
+          cause: err,
+        });
       }
     })
   );

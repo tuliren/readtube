@@ -1,11 +1,12 @@
 {
   "extends": "@readtube/typescript-config/nextjs.json",
   "compilerOptions": {
-    "baseUrl": ".",
+    "types": ["jest", "node"],
+    "rootDir": "../..",
     "paths": {
       "@/*": ["./src/*"],
       "@tests/*": ["./tests/*"],
-      "@readtube/lib/*": ["packages/lib/src/*"]
+      "@readtube/lib/*": ["../../packages/lib/src/*"]
     }
   },
   "include": [

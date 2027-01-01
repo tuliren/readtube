@@ -289,7 +289,7 @@ async function loadLibraryScope(
   query: InboxQuery,
   requestedPage: number
 ): Promise<InboxVideosResult> {
-  let orderedVideoIds: string[] = [];
+  let orderedVideoIds: string[];
   let playlistReadAt: Date | null = null;
 
   if (query.library === 'playlist') {

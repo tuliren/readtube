@@ -32,7 +32,7 @@ module.exports = [
     },
     settings: {
       react: {
-        version: 'detect',
+        version: '19.3',
       },
       'import-x/resolver': {
         typescript: {
